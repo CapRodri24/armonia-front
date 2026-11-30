@@ -1,12 +1,94 @@
-import { useState } from "react";
-import { ArrowRight, Calendar, MapPin } from "lucide-react";
+import { Bird, ChevronDown, Download, FileText, Mail, MapPin, MessageCircle } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { ContactPage, DemoForm, field } from "./comun";
-const reserves=[
- {id:"barbaazul",name:"Reserva Natural Barba Azul",en:"Barba Azul Nature Reserve",location:"Beni",image:"/images/home/1.jpg",es:"Sabanas inundables, islas de palmeras y observación de aves en los Llanos de Moxos.",textEn:"Flooded savannas, palm islands and birdwatching in the Llanos de Moxos."},
- {id:"laney",name:"Reserva Laney Rickman",en:"Laney Rickman Reserve",location:"Beni",image:"/images/home/1.jpg",es:"Conoce el hábitat de la Paraba Barba Azul y las iniciativas de conservación del paisaje.",textEn:"Discover the blue-throated macaw habitat and landscape conservation initiatives."},
- {id:"frenteroja",name:"Reserva Natural Comunitaria de la Paraba Frente Roja",en:"Red-fronted Macaw Community Nature Reserve",location:"Valles interandinos",image:"/images/home/4.jpg",es:"Valles secos, comunidades locales y oportunidades de observación responsable de aves.",textEn:"Dry valleys, local communities and responsible birdwatching opportunities."},
-] as const;
-export default function VisitaNuestrasReservas(){const {lang}=useI18n();const es=lang==="es";const [selected,setSelected]=useState<string|null>(null);const [register,setRegister]=useState(false);const reserve=reserves.find(r=>r.id===selected);const today=new Date();const minDate=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
-return <ContactPage title={es?"Visita nuestras reservas":"Visit our reserves"} description={es?"Explora los paisajes y planifica una experiencia responsable de observación de aves.":"Explore landscapes and plan a responsible birdwatching experience."}><div className="grid gap-5 md:grid-cols-3">{reserves.map(r=><button key={r.id} type="button" aria-pressed={selected===r.id} onClick={()=>{setSelected(r.id);setRegister(false);}} className={`group overflow-hidden rounded-3xl border text-left shadow-card transition-all hover:-translate-y-1 motion-reduce:transform-none ${selected===r.id?"border-primary ring-2 ring-primary/30":"border-border"}`}><img src={r.image} alt={es?r.name:r.en} className="aspect-[16/10] w-full object-cover"/><div className="p-5"><p className="flex items-center gap-2 text-xs text-primary"><MapPin className="size-4"/>{r.location}</p><h2 className="mt-3 font-display text-2xl text-brand-deep">{es?r.name:r.en}</h2><p className="mt-3 text-sm text-muted-foreground">{es?r.es:r.textEn}</p><span className="mt-5 flex items-center gap-2 text-sm font-semibold text-primary">{es?"Ver información":"View information"}<ArrowRight className="size-4"/></span></div></button>)}</div>{reserve&&<section key={reserve.id} className="mt-10 rounded-3xl bg-secondary p-6 sm:p-9"><h2 className="font-display text-3xl text-brand-deep">{es?reserve.name:reserve.en}</h2><p className="mt-4 text-muted-foreground">{es?reserve.es:reserve.textEn}</p><h3 className="mt-6 font-display text-xl">{es?"Antes de tu visita":"Before your visit"}</h3><p className="mt-2 text-sm text-muted-foreground">{es?"Consulta previamente las condiciones de acceso, disponibilidad, acompañamiento local y recomendaciones de seguridad. Respeta los senderos y mantén distancia de la fauna. Los horarios, costos y cupos deben confirmarse con el equipo.":"Ask about access, availability, local guides and safety recommendations in advance. Respect trails and keep your distance from wildlife. Schedules, fees and capacity must be confirmed with the team."}</p><button type="button" onClick={()=>setRegister(true)} className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"><Calendar className="size-4"/>{es?"Inscribirme para una visita":"Request a visit"}</button>{register&&<div className="mt-6 max-w-2xl"><DemoForm title={es?"Solicitud de visita":"Visit request"} submitLabel={es?"Enviar solicitud de prueba":"Submit demo request"}><label className="text-sm font-medium">{es?"Fecha preferida":"Preferred date"}<input required type="date" min={minDate} name="date" className={field}/></label><label className="text-sm font-medium">{es?"Número de visitantes":"Number of visitors"}<input required type="number" min={1} max={50} defaultValue={1} name="people" className={field}/></label><label className="text-sm font-medium sm:col-span-2">{es?"Comentarios (opcional)":"Comments (optional)"}<textarea name="notes" rows={3} className={field}/></label></DemoForm></div>}</section>}</ContactPage>;
+import { CONTACTO_TURISMO, DOCUMENTOS, INTRO_RESERVAS, PREGUNTAS, RESERVAS, type Bi } from "@/content/reservasVisita";
+import { ContactPage } from "./comun";
+
+export default function VisitaNuestrasReservas() {
+  const { lang } = useI18n();
+  const es = lang === "es";
+  const t = (x: Bi) => (es ? x.es : x.en);
+  const whatsapp = (reserva?: string) => `https://wa.me/${CONTACTO_TURISMO.whatsapp}?text=${encodeURIComponent(
+    reserva ? (es ? `Hola, quisiera información para visitar la ${reserva}.` : `Hello, I would like information about visiting the ${reserva}.`)
+      : (es ? "Hola, quisiera información para visitar sus reservas naturales." : "Hello, I would like information about visiting your nature reserves."))}`;
+
+  return <ContactPage
+    title={es ? "Visita nuestras reservas" : "Visit our reserves"}
+    description={es ? "Descubre los singulares paisajes y la vida silvestre de Bolivia, con un viaje de ecoturismo que apoya la conservación de la naturaleza y el empoderamiento de la gente." : "Discover Bolivia’s wildlands and wildlife, with an ecotourism trip that supports nature conservation and empowerment of local people."}
+  >
+    <div className="max-w-4xl space-y-4 leading-relaxed text-muted-foreground sm:text-lg">
+      {INTRO_RESERVAS.map((p) => <p key={p.es}>{t(p)}</p>)}
+    </div>
+
+    <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
+      {RESERVAS.map((r) => <article key={r.id} id={r.id} className="scroll-mt-28 overflow-hidden rounded-3xl border border-border bg-background shadow-card">
+        <img src={r.imagen} alt={t(r.alt)} loading="lazy" className="aspect-[16/9] w-full object-cover" />
+        <div className="p-5 sm:p-7">
+          <p className="flex items-center gap-2 text-sm font-semibold text-primary"><MapPin className="size-4 shrink-0" aria-hidden="true" />{t(r.lugar)}</p>
+          <h2 className="mt-2 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">{t(r.nombre)}</h2>
+          <p className="mt-3 leading-relaxed text-muted-foreground">{t(r.texto)}</p>
+          <dl className="mt-5 grid grid-cols-3 gap-2">
+            {r.cifras.map((c) => <div key={c.texto.es} className="flex flex-col rounded-2xl bg-secondary/70 px-1 py-3 text-center">
+              <dt className="order-2 text-xs leading-snug text-muted-foreground">{t(c.texto)}</dt>
+              <dd className="whitespace-nowrap font-display text-sm font-bold text-brand-deep sm:text-xl">{es ? c.valor : c.valor.replace("11.000", "11,000")}</dd>
+            </div>)}
+          </dl>
+          <details className="group mt-5 rounded-2xl border border-border">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold text-primary [&::-webkit-details-marker]:hidden">
+              {es ? "Cómo visitar la reserva" : "How to visit the reserve"}
+              <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+            </summary>
+            <div className="space-y-4 border-t border-border p-4">
+              <img src={r.fotoDetalle.src} alt={t(r.fotoDetalle.alt)} loading="lazy" className="mx-auto max-w-full rounded-2xl" />
+              {r.datos.map((d) => <div key={d.titulo.es}>
+                <h3 className="font-semibold text-brand-deep">{t(d.titulo)}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground sm:text-base">{t(d.texto)}</p>
+              </div>)}
+              <a href={r.ebird} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"><Bird className="size-4" aria-hidden="true" />{es ? "Ver la lista de aves en eBird" : "See the bird list on eBird"}</a>
+              <a href={r.ficha} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"><FileText className="size-4 shrink-0" aria-hidden="true" />{es ? "Hoja informativa para ecoturistas (PDF)" : "Ecotourist information sheet (PDF, in Spanish)"}</a>
+            </div>
+          </details>
+          <a href={whatsapp(t(r.nombre))} target="_blank" rel="noopener noreferrer" className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800"><MessageCircle className="size-5" aria-hidden="true" />{es ? "Reservar por WhatsApp" : "Book via WhatsApp"}</a>
+        </div>
+      </article>)}
+    </div>
+
+    <section className="mt-12" aria-labelledby="preguntas-reservas">
+      <h2 id="preguntas-reservas" className="font-display text-2xl text-brand-deep sm:text-3xl">{es ? "Preguntas frecuentes" : "Frequently asked questions"}</h2>
+      <div className="mt-5 grid items-start gap-6 lg:grid-cols-3">
+        {PREGUNTAS.map((g) => <div key={g.grupo.es}>
+          <h3 className="font-semibold text-primary">{t(g.grupo)}</h3>
+          <div className="mt-2 divide-y divide-border rounded-2xl border border-border bg-background">
+            {g.items.map((q) => <details key={q.p.es} className="group">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-brand-deep [&::-webkit-details-marker]:hidden">{t(q.p)}<ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></summary>
+              <p className="px-4 pb-4 text-sm leading-relaxed text-muted-foreground">{t(q.r)}</p>
+            </details>)}
+          </div>
+        </div>)}
+      </div>
+    </section>
+
+    <section className="mt-12" aria-labelledby="documentos-reservas">
+      <h2 id="documentos-reservas" className="font-display text-2xl text-brand-deep sm:text-3xl">{es ? "Voluntariado e investigación en Barba Azul" : "Volunteering and research at Barba Azul"}</h2>
+      {es && <p className="mt-2 text-sm text-muted-foreground">Documentos disponibles en inglés.</p>}
+      <div className="mt-5 grid gap-4 md:grid-cols-3">
+        {DOCUMENTOS.map((d) => <a key={d.archivo} href={`/documentos/reservas/${d.archivo}`} download className="flex items-center gap-3 rounded-2xl border border-border bg-background p-4 transition-colors hover:border-primary">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><FileText className="size-5" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1"><span className="block font-semibold text-brand-deep">{t(d.nombre)}</span><span className="text-sm text-muted-foreground">{es ? d.detalle : d.detalle.replace(",", ".")}</span></span>
+          <Download className="size-5 shrink-0 text-primary" aria-hidden="true" />
+        </a>)}
+      </div>
+    </section>
+
+    <section className="mt-12 grid overflow-hidden rounded-3xl bg-secondary lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="p-6 sm:p-9">
+      <h2 className="font-display text-2xl text-brand-deep sm:text-3xl">{es ? "Reserva tus vacaciones" : "Book your holiday"}</h2>
+      <p className="mt-3 max-w-4xl leading-relaxed text-muted-foreground">{es ? "Es posible viajar independientemente a las reservas o participar en una gira con una agencia que se especializa en observación de aves, vida silvestre y fotografía. Escríbenos y nuestro equipo te ayudará a planear unas vacaciones de observación de fauna únicas en Bolivia." : "It is possible to travel independently to the reserves or join a tour with an agency that specializes in bird watching, wildlife and photography packages. Contact us so our team can help you plan a unique wildlife watching holiday in Bolivia."}</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <a href={whatsapp()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800"><MessageCircle className="size-5" aria-hidden="true" />{CONTACTO_TURISMO.whatsappTexto}</a>
+        {CONTACTO_TURISMO.correos.map((c) => <a key={c} href={`mailto:${c}`} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-background px-5 py-3 text-sm font-semibold text-primary hover:border-primary"><Mail className="size-4" aria-hidden="true" />{c}</a>)}
+      </div>
+      </div>
+      <img src="/images/reservas/visitantes-en-el-corredor.jpg" alt={es ? "Visitantes descansando en el corredor, con hamacas y vista a la sabana (foto: Márton Hardy, Asociación Armonía)" : "Visitors resting on the porch, with hammocks and a view of the savanna (photo: Márton Hardy, Asociación Armonía)"} loading="lazy" className="size-full max-h-80 object-cover object-left lg:max-h-none lg:min-h-full" />
+    </section>
+  </ContactPage>;
 }

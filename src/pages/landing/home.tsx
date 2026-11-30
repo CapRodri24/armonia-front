@@ -84,56 +84,51 @@ function Hero({ ready }: { ready: boolean }) {
   };
   const slides = [
     {
-      id: "beni", image: "/images/home/1.jpg", icon: Feather,
+      id: "beni", image: "/images/home/1.webp", icon: Feather,
       kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
       title: es ? ["Pastizales del Beni"] : ["Beni Grasslands"],
       description: t<string>("landscapes.items.beni.text"),
       primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("beni"), internal: true },
-      secondary: { label: t<string>("quick.donate"), to: "/donar", internal: true },
       tab: t<string>("landscapes.items.beni.name"),
       subtitle: es ? "Sabanas y humedales" : "Savannas and wetlands",
 
     },
     {
-      id: "yungas", image: "/images/home/2.jpg", icon: Trees,
+      id: "yungas", image: "/images/home/2.webp", icon: Trees,
       kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
       title: es ? ["Yungas"] : ["Yungas"],
       description: t<string>("landscapes.items.yungas.text"),
       primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("yungas"), internal: true },
-      secondary: { label: t<string>("quick.donate"), to: "/donar", internal: true },
       tab: t<string>("landscapes.items.yungas.name"),
       subtitle: es ? "Bosques nublados" : "Cloud forests",
 
     },
     {
-      id: "andes", image: "/images/home/3.jpg", icon: Mountain,
+      id: "andes", image: "/images/home/3.webp", icon: Mountain,
       kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
       title: es ? ["Andes Altos"] : ["High Andes"],
       description: t<string>("landscapes.items.andes.text"),
       primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("andes"), internal: true },
-      secondary: { label: t<string>("quick.donate"), to: "/donar", internal: true },
       tab: t<string>("landscapes.items.andes.name"),
       subtitle: es ? "Montañas y fuentes de agua" : "Mountains and water sources",
 
     },
     {
-      id: "seco", image: "/images/home/4.jpg", icon: Bird,
+      id: "seco", image: "/images/home/4.webp", icon: Bird,
       kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
       title: es ? ["Bosque Seco", "Interandino"] : ["Inter-Andean", "Dry Forest"],
       description: t<string>("landscapes.items.seco.text"),
       primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("seco"), internal: true },
-      secondary: { label: t<string>("quick.donate"), to: "/donar", internal: true },
       tab: t<string>("landscapes.items.seco.name"),
       subtitle: es ? "Valles secos y cañones" : "Dry valleys and canyons",
 
     },
     {
-      id: "amazonia", image: "/images/home/5.jpg", icon: Trees,
+      id: "amazonia", image: "/images/home/5.webp", icon: Trees,
       kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
       title: es ? ["Amazonía"] : ["Amazon"],
       description: t<string>("landscapes.items.amazonia.text"),
       primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("amazonia"), internal: true },
-      secondary: { label: t<string>("quick.donate"), to: "/donar", internal: true },
       tab: t<string>("landscapes.items.amazonia.name"),
       subtitle: es ? "Bosques tropicales y ríos" : "Tropical forests and rivers",
 
@@ -252,9 +247,6 @@ function Hero({ ready }: { ready: boolean }) {
                   <Button asChild size="lg" variant="hero">
                     {slide.primary.internal ? <Link to={slide.primary.to} tabIndex={isActive ? 0 : -1} aria-label={`${slide.primary.label}: ${slide.tab}`}>{slide.primary.label}<ArrowRight className="size-5" /></Link> : <a href={slide.primary.to} tabIndex={isActive ? 0 : -1}>{slide.primary.label}<ArrowRight className="size-5" /></a>}
                   </Button>
-                  <Button asChild size="lg" variant="glass">
-                    {slide.secondary.internal ? <Link to={slide.secondary.to} tabIndex={isActive ? 0 : -1}>{slide.secondary.label}</Link> : <a href={slide.secondary.to} tabIndex={isActive ? 0 : -1}>{slide.secondary.label}</a>}
-                  </Button>
                 </div>
               </div>
             </div>
@@ -350,7 +342,7 @@ function IntroHome() {
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <div className={`relative ${reveal}`}>
             <div className="group relative isolate aspect-[5/4] overflow-hidden rounded-[2rem] bg-brand-deep shadow-card sm:aspect-[6/5]">
-              <img src="/images/home/2.jpg" alt={es ? "Paisaje natural de los Yungas de Bolivia" : "Natural landscape in Bolivia’s Yungas"} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:group-hover:scale-105" />
+              <img src="/images/home/2.webp" alt={es ? "Paisaje natural de los Yungas de Bolivia" : "Natural landscape in Bolivia’s Yungas"} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:group-hover:scale-105" />
               <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/65 via-transparent to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-9">
                 <div className="mb-3 h-0.5 w-12 bg-brand-light" />

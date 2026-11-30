@@ -83,7 +83,7 @@ export default function FormatoPaisajes() {
       type: "gallery",
       images: [
         { src: landscape.image, alt: name },
-        { src: "/images/home/1.jpg", alt: name },
+        { src: "/images/home/1.webp", alt: name },
         ...related
           .filter((p) => p.landscape === "beni")
           .map((p) => ({

@@ -14,6 +14,7 @@ export const RUTAS = {
   donar: { es: "/apoyenos/", en: "/support-us/", interna: "/donar" },
   reservas: { es: "/visite-nuestras-reservas-naturales/", en: "/wildlife-watching-holiday-in-bolivia/", interna: "/contacto/visitanuestrasreservas" },
   guiaAves: { es: "/comprar-aves-de-bolivia-guia-de-campo/", en: "/birds-of-bolivia-field-guide-2/", interna: "/contacto/guiadecampoaves" },
+  miembro: { es: "/hazte-miembro-ahora/", en: "/become-a-member-now/", interna: "/contacto/haztemiembro" },
 } as const satisfies Record<string, { es: string; en: string; interna: string }>;
 
 export type ClaveRuta = keyof typeof RUTAS;

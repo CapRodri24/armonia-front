@@ -84,7 +84,7 @@ export default function Contacto() {
     >
       <section className="relative isolate overflow-hidden bg-brand-deep text-white">
         <img
-          src="/images/home/1.jpg"
+          src="/images/home/1.webp"
           alt=""
           className="absolute inset-0 -z-20 size-full object-cover"
         />

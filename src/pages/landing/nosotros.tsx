@@ -54,7 +54,7 @@ export default function Nosotros() {
     <main id="nosotros" className="min-h-[70vh] overflow-x-clip">
       <section className="relative isolate overflow-hidden bg-overlay text-white">
         <img
-          src="/images/home/2.jpg"
+          src="/images/home/2.webp"
           alt=""
           className="absolute inset-0 -z-20 size-full object-cover"
         />

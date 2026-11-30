@@ -108,7 +108,7 @@ export function Dashboard() {
 
       <section className="relative isolate overflow-hidden rounded-3xl bg-brand-deep p-6 text-white sm:p-9">
         <img
-          src="/images/home/1.jpg"
+          src="/images/home/1.webp"
           alt=""
           className="absolute inset-0 -z-20 size-full object-cover"
         />

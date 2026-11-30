@@ -237,7 +237,7 @@ export default function Donar() {
         "
       >
         <img
-          src="/images/home/1.jpg"
+          src="/images/home/1.webp"
           alt=""
           className="
             absolute inset-0 -z-20

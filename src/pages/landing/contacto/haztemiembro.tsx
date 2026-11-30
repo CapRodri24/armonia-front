@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Bird,
-  Trees,
-  Mountain,
+  Users,
+  Building2,
   Check,
   ArrowRight,
   ArrowLeft,
@@ -14,84 +14,76 @@ import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nProvider";
 import { DemoForm, field } from "./comun";
 
-const plans = [
+type Monto = { es: string; en: string; valorEs: string; valorEn: string };
+
+// Información oficial de membresías (armoniabolivia.org/hazte-miembro-ahora y /become-a-member-now).
+const plans: {
+  id: string; es: string; en: string; icon: typeof Bird; montos: Monto[];
+  descEs: string; descEn: string; benefitsEs: string[]; benefitsEn: string[];
+  image: string; gradient: string; accent: string; tint: string; button: string; ring: string;
+}[] = [
   {
-    id: "alas",
-    es: "Alas libres",
-    en: "Free wings",
-    price: 30,
+    id: "individual",
+    es: "Membresía individual",
+    en: "Individual membership",
     icon: Bird,
-    descEs:
-      "Un primer paso para apoyar la conservación de aves amenazadas.",
-    descEn: "A first step to support threatened birds.",
-    benefitsEs: [
-      "Boletín institucional",
-      "Noticias de conservación",
+    montos: [
+      { es: "Nacional", en: "Domestic", valorEs: "Bs 100", valorEn: "Bs 100" },
+      { es: "Extranjero", en: "International", valorEs: "USD 30", valorEn: "USD 30" },
     ],
-    benefitsEn: [
-      "Institutional newsletter",
-      "Conservation news",
-    ],
-    image: "/images/home/1.jpg",
-    gradient:
-      "from-[#12486c] via-[#2381C4]/85 to-[#2381C4]/35",
+    descEs: "Para aportantes que desean ser miembros de Armonía y que deben realizar sus aportaciones con regularidad anual.",
+    descEn: "For contributors who wish to become members of Armonía and make annual contributions on a regular basis.",
+    benefitsEs: ["Beneficios de membresía", "Participación en las Asambleas de miembros con voz y voto"],
+    benefitsEn: ["Membership privileges", "Participation in Members’ Assemblies with speaking and voting rights"],
+    image: "/images/home/1.webp",
+    gradient: "from-[#12486c] via-[#2381C4]/85 to-[#2381C4]/35",
     accent: "text-[#185e91]",
     tint: "bg-[#2381C4]/10",
     button: "bg-[#185e91] hover:bg-[#12486c]",
     ring: "ring-[#2381C4]",
   },
   {
-    id: "habitat",
-    es: "Hábitat vivo",
-    en: "Living habitat",
-    price: 60,
-    icon: Trees,
-    descEs:
-      "Contribuye a la protección de hábitats y al trabajo con comunidades.",
-    descEn: "Support habitat protection and community work.",
-    benefitsEs: [
-      "Beneficios de Alas libres",
-      "Invitaciones a charlas educativas",
+    id: "familiar",
+    es: "Membresía familiar",
+    en: "Family membership",
+    icon: Users,
+    montos: [
+      { es: "Nacional", en: "Domestic", valorEs: "Bs 300", valorEn: "Bs 300" },
+      { es: "Extranjero", en: "International", valorEs: "USD 100", valorEn: "USD 100" },
     ],
-    benefitsEn: [
-      "Free wings benefits",
-      "Educational talk invitations",
-    ],
-    image: "/images/home/2.jpg",
-    gradient:
-      "from-[#164735] via-[#34734e]/85 to-[#34734e]/35",
+    descEs: "Aportante tipo familia de primer grado de hasta 5 miembros.",
+    descEn: "For first-degree family groups of up to five members.",
+    benefitsEs: ["Beneficios de membresía", "Participación en las Asambleas de miembros con voz y voto"],
+    benefitsEn: ["Membership benefits", "Participation in Members’ Assemblies with speaking and voting rights"],
+    image: "/images/home/2.webp",
+    gradient: "from-[#164735] via-[#34734e]/85 to-[#34734e]/35",
     accent: "text-[#246344]",
     tint: "bg-[#34734e]/10",
     button: "bg-[#246344] hover:bg-[#164735]",
     ring: "ring-[#34734e]",
   },
   {
-    id: "guardian",
-    es: "Guardianes de la naturaleza",
-    en: "Nature guardians",
-    price: 120,
-    icon: Mountain,
-    descEs:
-      "Un compromiso sostenido con paisajes, reservas y biodiversidad.",
-    descEn:
-      "Sustained commitment to landscapes, reserves and biodiversity.",
-    benefitsEs: [
-      "Beneficios de Hábitat vivo",
-      "Actualizaciones especiales de proyectos",
+    id: "corporativa",
+    es: "Membresía corporativa",
+    en: "Corporate membership",
+    icon: Building2,
+    montos: [
+      { es: "Bronce", en: "Bronze", valorEs: "Bs 7.000", valorEn: "Bs 7,000" },
+      { es: "Plata", en: "Silver", valorEs: "Bs 35.000", valorEn: "Bs 35,000" },
+      { es: "Oro", en: "Gold", valorEs: "Más de Bs 70.000", valorEn: "More than Bs 70,000" },
     ],
-    benefitsEn: [
-      "Living habitat benefits",
-      "Special project updates",
-    ],
-    image: "/images/home/3.jpg",
-    gradient:
-      "from-[#58411b] via-[#987020]/85 to-[#987020]/35",
+    descEs: "Empresas que realicen aportaciones a la Asociación, en las subcategorías bronce, plata y oro.",
+    descEn: "For companies that make contributions to the Association, with Bronze, Silver and Gold categories.",
+    benefitsEs: ["Beneficios de membresía corporativa (visibilidad en publicaciones de Armonía)", "Participación de un representante en las Asambleas de miembros con voz y voto"],
+    benefitsEn: ["Corporate membership benefits (such as visibility in Armonía publications)", "Participation of one representative in Members’ Assemblies with speaking and voting rights"],
+    image: "/images/home/3.webp",
+    gradient: "from-[#58411b] via-[#987020]/85 to-[#987020]/35",
     accent: "text-[#805b19]",
     tint: "bg-[#b38a30]/10",
     button: "bg-[#805b19] hover:bg-[#58411b]",
     ring: "ring-[#b38a30]",
   },
-] as const;
+];
 
 export default function HazteMiembro() {
   const { lang } = useI18n();
@@ -148,7 +140,7 @@ export default function HazteMiembro() {
     <main className="min-h-[70vh] overflow-x-clip bg-background">
       <header className="relative isolate overflow-hidden bg-[#153e50] text-white">
         <img
-          src="/images/home/2.jpg"
+          src="/images/home/2.webp"
           alt=""
           className="absolute inset-0 -z-20 size-full object-cover"
         />
@@ -202,8 +194,8 @@ export default function HazteMiembro() {
 
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {es
-                ? "Planes, aportes mensuales y beneficios de ejemplo, sujetos a aprobación."
-                : "Sample plans, monthly contributions and benefits, subject to approval."}
+                ? "Aportes anuales. Montos sujetos a aprobación de la Asamblea de Miembros."
+                : "Annual contributions. Amounts subject to approval by the Members’ Assembly."}
             </p>
           </div>
 
@@ -259,19 +251,17 @@ export default function HazteMiembro() {
                   </div>
 
                   <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <div
-                      className={`rounded-2xl p-4 ${p.tint}`}
-                    >
-                      <p
-                        className={`font-display text-4xl font-medium ${p.accent} dark:text-foreground`}
-                      >
-                        Bs {p.price}
-                        <span className="ml-1 font-sans text-sm font-normal text-muted-foreground">
-                          {" "}
-                          / {es ? "mes" : "month"}
-                        </span>
-                      </p>
-                    </div>
+                    <dl className={`space-y-2 rounded-2xl p-4 ${p.tint}`}>
+                      {p.montos.map((m) => (
+                        <div key={m.es} className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <dt className="text-sm text-muted-foreground">{es ? m.es : m.en}</dt>
+                          <dd className={`whitespace-nowrap font-display text-lg font-semibold sm:text-xl ${p.accent} dark:text-foreground`}>
+                            {es ? m.valorEs : m.valorEn}
+                            <span className="font-sans text-sm font-normal text-muted-foreground"> / {es ? "año" : "year"}</span>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
 
                     <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
                       {es ? p.descEs : p.descEn}
@@ -355,9 +345,10 @@ export default function HazteMiembro() {
                   </div>
                 </div>
 
-                <span className="font-display text-xl">
-                  Bs {plan.price} /{" "}
-                  {es ? "mes" : "month"}
+                <span className="text-sm font-semibold sm:text-right">
+                  {plan.montos.map((m) => (
+                    <span key={m.es} className="block">{es ? `${m.es}: ${m.valorEs} / año` : `${m.en}: ${m.valorEn} / year`}</span>
+                  ))}
                 </span>
               </div>
 
@@ -389,8 +380,8 @@ export default function HazteMiembro() {
             <ShieldCheck className="size-5 shrink-0 text-primary" />
             <span>
               {es
-                ? "Demostración: no se realizan cobros ni registros reales."
-                : "Demo: no real payments or registrations are processed."}
+                ? "Formulario de demostración: no se realizan cobros ni registros reales."
+                : "Demo form: no real payments or registrations are processed."}
             </span>
           </div>
         </div>
