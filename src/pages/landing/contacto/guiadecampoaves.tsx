@@ -21,6 +21,15 @@ const TARJETAS = [
 const COLOR_CIUDAD = ["#12659f", "#b5322a", "#247a47", "#8a5a00", "#6a3d9a"];
 const totalPuntos = CIUDADES.reduce((n, c) => n + c.puntos.length, 0);
 
+/** En celular muestra las primeras líneas con «Leer más»; desde sm se ve completo. */
+function TextoCorto({ texto, es, className, claro = false }: { texto: string; es: boolean; className: string; claro?: boolean }) {
+  const [abierto, setAbierto] = useState(false);
+  return <div>
+    <p className={`${className} ${abierto ? "" : "max-sm:line-clamp-6"}`}>{texto}</p>
+    <button type="button" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)} className={`mt-2 min-h-11 text-sm font-bold underline sm:hidden ${claro ? "text-white" : "text-primary"}`}>{abierto ? (es ? "Ver menos" : "Show less") : (es ? "Leer más" : "Read more")}</button>
+  </div>;
+}
+
 export default function GuiaDeCampoAves() {
   const { lang } = useI18n();
   const es = lang === "es";
@@ -76,10 +85,10 @@ export default function GuiaDeCampoAves() {
             <p className="inline-flex items-center gap-2 rounded-full bg-[#f5b335] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#3d2600]"><Bird className="size-4 shrink-0" aria-hidden="true" />{es ? "Un tesoro natural a tu alcance" : "A natural treasure at your fingertips"}</p>
             <h1 className="mt-5 font-display text-4xl leading-tight text-white sm:text-6xl">{es ? "Guía de campo Aves de Bolivia" : "Birds of Bolivia field guide"}</h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 sm:text-xl">{es ? "La primera y más completa guía de aves del país, disponible en español e inglés." : "The first and most comprehensive bird guide to the country, available in Spanish and English."}</p>
-            <dl className="mt-7 grid max-w-2xl gap-3 sm:grid-cols-3">
-              {PRECIOS_GUIA.map((p, i) => <div key={p.precio} className={`flex items-baseline justify-between gap-2 rounded-2xl px-5 py-4 shadow-lg sm:block ${PRECIO_ESTILO[i] ?? ""}`}>
-                <dt className="text-sm font-semibold">{t(p.nombre)}</dt>
-                <dd className="whitespace-nowrap font-display text-3xl font-bold">{p.precio}</dd>
+            <dl className="mt-7 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
+              {PRECIOS_GUIA.map((p, i) => <div key={p.precio} className={`rounded-2xl px-2.5 py-3 shadow-lg max-sm:text-center sm:px-5 sm:py-4 ${PRECIO_ESTILO[i] ?? ""}`}>
+                <dt className="font-semibold max-sm:text-[11px] sm:text-sm">{t(p.nombre)}</dt>
+                <dd className="whitespace-nowrap font-display font-bold max-sm:text-lg sm:text-3xl">{p.precio}</dd>
               </div>)}
             </dl>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -109,16 +118,16 @@ export default function GuiaDeCampoAves() {
     <section className="container-site py-12 sm:py-16">
       <div className="mx-auto max-w-4xl text-center">
         <h2 className="font-display text-3xl leading-tight text-brand-deep sm:text-4xl">{es ? "Descubre la Guía de Aves de Bolivia" : "Discover the Bolivia Bird Guide"}</h2>
-        {GUIA_TEXTO[0] && <p className="mt-5 leading-relaxed text-muted-foreground sm:text-lg">{t(GUIA_TEXTO[0])}</p>}
+        {GUIA_TEXTO[0] && <TextoCorto texto={t(GUIA_TEXTO[0])} es={es} className="mt-5 leading-relaxed text-muted-foreground sm:text-lg" />}
       </div>
-      <div className="mt-9"><CarruselMovil nombre={es ? "Sobre la guía" : "About the guide"} gridEscritorio="sm:grid-cols-2 sm:gap-5">
+      <div className="mt-9"><CarruselMovil nombre={es ? "Sobre la guía" : "About the guide"} gridEscritorio="items-start sm:grid-cols-2 sm:items-stretch sm:gap-5">
         {GUIA_TEXTO.slice(1).map((p, i) => {
           const c = TARJETAS[i];
           if (!c) return null;
           return <article key={p.es} className={`h-full rounded-3xl p-6 text-white shadow-card sm:p-8 ${c.fondo}`}>
             <span className="grid size-12 place-items-center rounded-2xl bg-white/20"><c.icono className="size-6" aria-hidden="true" /></span>
             <h3 className="mt-4 font-display text-2xl text-white">{t(c.titulo)}</h3>
-            <p className="mt-3 leading-relaxed text-white">{t(p)}</p>
+            <TextoCorto claro texto={t(p)} es={es} className="mt-3 leading-relaxed text-white" />
           </article>;
         })}
       </CarruselMovil></div>
@@ -149,7 +158,7 @@ export default function GuiaDeCampoAves() {
     </section>
 
     <section className="container-site py-12 sm:py-16">
-      <CarruselMovil quiebre="lg" nombre={es ? "Pedidos" : "Orders"} gridEscritorio="lg:grid-cols-2 lg:gap-5">
+      <CarruselMovil quiebre="lg" lleno nombre={es ? "Pedidos" : "Orders"} gridEscritorio="items-start lg:grid-cols-2 lg:items-stretch lg:gap-5">
         <article className="h-full rounded-3xl bg-[#12659f] p-6 text-white sm:p-8">
           <h2 className="font-display text-2xl text-white sm:text-3xl">{es ? "Pedidos desde otros departamentos" : "Orders from other departments"}</h2>
           <p className="mt-3 leading-relaxed text-white">{es ? "Para pedir Aves de Bolivia desde otros departamentos puedes contactarte directamente con la Asociación Armonía." : "To order Birds of Bolivia from other departments, please contact Asociación Armonía directly."}</p>
@@ -160,7 +169,7 @@ export default function GuiaDeCampoAves() {
         </article>
         <article className="flex h-full flex-col rounded-3xl bg-[#b5322a] p-6 text-white sm:p-8">
           <h2 className="font-display text-2xl text-white sm:text-3xl">{es ? "Edición en inglés" : "English edition"}</h2>
-          <p className="mt-3 leading-relaxed text-white">{es ? "La versión en inglés está a la venta desde los Estados Unidos. Asociación Armonía se ha asociado con Future Generations University Press de Franklin, West Virginia, para producir una Primera Versión Revisada. Impresa en los Estados Unidos, Future Generations University la distribuye directamente a través de su sitio web." : "The English edition is available for purchase in the United States. Asociación Armonía has partnered with Future Generations University Press in Franklin, West Virginia, to produce a First Revised Edition. Printed in the United States, it is distributed directly by Future Generations University through its website."}</p>
+          <TextoCorto claro es={es} className="mt-3 leading-relaxed text-white" texto={es ? "La versión en inglés está a la venta desde los Estados Unidos. Asociación Armonía se ha asociado con Future Generations University Press de Franklin, West Virginia, para producir una Primera Versión Revisada. Impresa en los Estados Unidos, Future Generations University la distribuye directamente a través de su sitio web." : "The English edition is available for purchase in the United States. Asociación Armonía has partnered with Future Generations University Press in Franklin, West Virginia, to produce a First Revised Edition. Printed in the United States, it is distributed directly by Future Generations University through its website."} />
           <a href="https://www.future.edu/birds-of-bolivia/" target="_blank" rel="noopener noreferrer" className={`${boton} mt-5 self-start bg-white text-[#8a1f18] hover:bg-[#f5b335] hover:text-[#3d2600] focus-visible:ring-white`}>{es ? "Pedir la edición en inglés" : "Order the English edition"}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
         </article>
       </CarruselMovil>
