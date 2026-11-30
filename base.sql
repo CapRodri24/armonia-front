@@ -19,12 +19,14 @@ CREATE TABLE usuario (
 -- credito: autoría o crédito fotográfico.
 CREATE TABLE imagen (
     id_imagen BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    archivo BYTEA NOT NULL,
+    r2_key VARCHAR(120) UNIQUE, -- ruta en Cloudflare R2
+    tamano_bytes BIGINT,
+    archivo BYTEA, -- solo registros anteriores a R2
     nombre_archivo VARCHAR(255),
     mime VARCHAR(30) NOT NULL CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp', 'image/gif')),
     credito TEXT,
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
-    CONSTRAINT imagen_archivo_no_vacio CHECK (octet_length(archivo) > 0)
+    CONSTRAINT imagen_archivo_no_vacio CHECK (r2_key IS NOT NULL OR (archivo IS NOT NULL AND octet_length(archivo) > 0))
 );
 
 -- 3. CONTENIDO EDITORIAL: datos comunes de paisaje, programa y noticia.
@@ -90,16 +92,16 @@ CREATE TABLE noticia (
     CONSTRAINT noticia_red_social_valida CHECK ((red_social IS NULL AND red_url IS NULL) OR (red_social IS NOT NULL AND red_url IS NOT NULL AND btrim(red_url) <> '' AND id_categoria_noticia = 'social'))
 );
 
--- 7b. ARCHIVOS PDF (antes de los bloques, que pueden incluir un PDF): se guarda el documento binario en PostgreSQL (BYTEA).
--- No se utiliza ninguna ruta ni URL para almacenar el PDF.
+-- 7b. ARCHIVOS PDF (antes de los bloques, que pueden incluir un PDF): el documento se guarda en Cloudflare R2 y aquí su ruta (r2_key).
 CREATE TABLE archivo_pdf (
     id_archivo_pdf BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    archivo BYTEA NOT NULL,
+    r2_key VARCHAR(120) UNIQUE, -- ruta en Cloudflare R2
+    archivo BYTEA, -- solo registros anteriores a R2
     nombre_archivo VARCHAR(255) NOT NULL,
     mime VARCHAR(30) NOT NULL DEFAULT 'application/pdf' CHECK (mime = 'application/pdf'),
-    tamano_bytes BIGINT GENERATED ALWAYS AS (octet_length(archivo)::BIGINT) STORED,
+    tamano_bytes BIGINT,
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
-    CONSTRAINT archivo_pdf_no_vacio CHECK (octet_length(archivo) > 0)
+    CONSTRAINT archivo_pdf_no_vacio CHECK (r2_key IS NOT NULL OR (archivo IS NOT NULL AND octet_length(archivo) > 0))
 );
 
 -- 8. BLOQUES EDITORIALES CON ORDEN LIBRE.
@@ -423,10 +425,10 @@ COMMENT ON COLUMN imagen.nombre_archivo IS 'Nombre original del archivo, por eje
 COMMENT ON COLUMN imagen.mime IS 'Tipo de archivo de imagen: JPEG, PNG, WEBP o GIF.';
 COMMENT ON COLUMN imagen.credito IS 'Nombre de quien tomó la fotografía o fuente que debe recibir crédito.';
 COMMENT ON COLUMN imagen.created_at IS 'Fecha y hora de incorporación de la imagen en horario de La Paz.';
-COMMENT ON COLUMN archivo_pdf.archivo IS 'Contenido binario completo del documento PDF, sin ruta externa.';
+COMMENT ON COLUMN archivo_pdf.archivo IS 'Contenido anterior a R2; NULL en los registros nuevos.';
 COMMENT ON COLUMN archivo_pdf.nombre_archivo IS 'Nombre del archivo PDF original.';
 COMMENT ON COLUMN archivo_pdf.mime IS 'Tipo MIME del archivo; siempre application/pdf.';
-COMMENT ON COLUMN archivo_pdf.tamano_bytes IS 'Tamaño del PDF, calculado automáticamente en bytes desde el BYTEA.';
+COMMENT ON COLUMN archivo_pdf.tamano_bytes IS 'Tamaño del PDF en bytes.';
 COMMENT ON COLUMN noticia.autor IS 'Quién escribió la noticia (puede incluir formato y enlaces en HTML; máximo 200 caracteres visibles); se muestra al final como «Texto escrito por».';
 COMMENT ON COLUMN noticia.fotos_por IS 'Autor o autores de las fotografías; se muestra al final, antes de «Texto escrito por», como «Fotos por».';
 COMMENT ON COLUMN bloque_editorial.orden IS 'Posición del bloque bajo el título fijo: 1, 2, 3, etc.';
