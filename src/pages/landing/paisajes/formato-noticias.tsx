@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import type { BloquePublico } from "@/api/paisajesPublicosApi";
 import { obtenerNoticiaPublica, imagenNoticiaUrl, type NoticiaPublicaDetalle } from "@/api/noticiasPublicasApi";
 import { EditorialContent, type EditorialBlock } from "./formato_programa";
+import { TarjetaRed } from "@/components/contenido/RedSocial";
 import { youtubeId } from "@/lib/enlaces";
 import { sanitize, plain } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
@@ -23,6 +24,7 @@ function bloquesEditoriales(bloques: BloquePublico[], es: boolean): EditorialBlo
       case "subtitulo": out.push({type:"heading",text:textoPlano(text)}); break;
       case "imagen": out.push({type:"image",src:imagenNoticiaUrl(b.id_imagen)||"",alt:pie,caption:leyenda(pie,b.imagen?.credito)}); break;
       case "carrusel": out.push({type:"gallery",images:(b.imagenes||[]).map(f=>({src:imagenNoticiaUrl(f.id_imagen)||"",alt:(es?f.pie_es:f.pie_en)||pie,caption:leyenda((es?f.pie_es:f.pie_en)||pie,f.credito)}))}); break;
+      case "logos": out.push({type:"logos",logos:(b.imagenes||[]).map(f=>({src:imagenNoticiaUrl(f.id_imagen)||""}))}); break;
       case "enlace": case "video": {
         if (!b.url) break;
         try {
@@ -64,8 +66,10 @@ export default function FormatoNoticias({id}:{id:string}) {
       <h1 className="mb-6 font-display text-3xl leading-tight text-brand-deep sm:text-5xl">{es?data.titulo_es:data.titulo_en}</h1>
       {data.id_programa&&<Link to={`/programas?programa=${encodeURIComponent(data.id_programa)}`} className="mb-6 inline-block text-sm font-semibold text-primary hover:underline">{es?data.programa_titulo_es:data.programa_titulo_en}</Link>}
       <EditorialContent key={id} blocks={bloquesEditoriales(data.bloques,es)}/>
-      {!data.bloques.length&&<p className="text-muted-foreground">{es?"Próximamente compartiremos más información.":"More information will be available soon."}</p>}
-      {(data.fotos_por?.trim()||plain(data.autor||""))&&<div className="mt-10 space-y-2 border-t border-border pt-6 text-sm text-muted-foreground sm:text-base">
+      {data.red_social&&<div className="max-w-md"><TarjetaRed red={data.red_social} url={data.red_url}/></div>}
+      {!data.bloques.length&&!data.red_social&&<p className="text-muted-foreground">{es?"Próximamente compartiremos más información.":"More information will be available soon."}</p>}
+      {plain(data.texto_imagenes_por||"")&&<div className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground sm:text-base"><p className="flex flex-wrap items-center gap-2"><PenLine aria-hidden="true" className="size-4 shrink-0 text-primary"/><Camera aria-hidden="true" className="size-4 shrink-0 text-primary"/><span className="italic">{es?"Texto e imágenes por:":"Text and images by:"}</span><span className={`font-semibold text-brand-deep ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{__html:sanitize(data.texto_imagenes_por||"")}}/></p></div>}
+      {!plain(data.texto_imagenes_por||"")&&(data.fotos_por?.trim()||plain(data.autor||""))&&<div className="mt-10 space-y-2 border-t border-border pt-6 text-sm text-muted-foreground sm:text-base">
         {data.fotos_por?.trim()&&<p className="flex flex-wrap items-center gap-2"><Camera aria-hidden="true" className="size-4 shrink-0 text-primary"/><span className="italic">{es?"Fotos por:":"Photos by:"}</span><span className="font-semibold text-brand-deep">{data.fotos_por.trim()}</span></p>}
         {plain(data.autor||"")&&<p className="flex flex-wrap items-center gap-2"><PenLine aria-hidden="true" className="size-4 shrink-0 text-primary"/><span className="italic">{es?"Texto escrito por:":"Written by:"}</span><span className={`font-semibold text-brand-deep ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{__html:sanitize(data.autor||"")}}/></p>}
       </div>}

@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, ImageOff } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { imagenNoticiaUrl, listarNoticiasPublicas, type NoticiaPublicaResumen } from "@/api/noticiasPublicasApi";
 
-export type NewsItem = { id: string; category: string; categoryLabel: string; title: string; text: string; date: string; image: string; programId: string | null };
+export type NewsItem = { id: string; category: string; categoryLabel: string; title: string; text: string; date: string; image: string; programId: string | null; red: string | null; redUrl: string | null };
 export function fechaNoticia(fecha: string, es: boolean) {
   // El servidor entrega la fecha civil de Bolivia, sin convertirla a UTC.
   const [y,m,d] = fecha.slice(0,10).split("-");
@@ -22,7 +22,7 @@ export function useNoticiasPublicas() {
     listarNoticiasPublicas(controller.signal).then(rows=>{if(!controller.signal.aborted){setData(rows);setEstado("listo");}}).catch(()=>{if(!controller.signal.aborted)setEstado("error");});
     return ()=>controller.abort();
   },[intento]);
-  const items: NewsItem[] = data.map(n=>({id:n.id_noticia,category:n.id_categoria_noticia,categoryLabel:es?n.categoria_es:n.categoria_en,title:es?n.titulo_es:n.titulo_en,text:textoPlano((es?n.descripcion_es:n.descripcion_en)||""),date:n.fecha_publicacion,image:imagenNoticiaUrl(n.id_imagen_portada),programId:n.id_programa}));
+  const items: NewsItem[] = data.map(n=>({id:n.id_noticia,category:n.id_categoria_noticia,categoryLabel:es?n.categoria_es:n.categoria_en,title:es?n.titulo_es:n.titulo_en,text:textoPlano((es?n.descripcion_es:n.descripcion_en)||""),date:n.fecha_publicacion,image:imagenNoticiaUrl(n.id_imagen_portada),programId:n.id_programa,red:n.red_social??null,redUrl:n.red_url??null}));
   return {items,estado,reintentar:()=>setIntento(n=>n+1)};
 }
 export function useNewsItems() { return useNoticiasPublicas().items; }

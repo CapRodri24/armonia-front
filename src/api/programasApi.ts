@@ -24,6 +24,8 @@ export type ProgramaEntrada = {
   titulo_en: string;
   id_paisaje: string;
   bloques: BloquePaisaje[];
+  /** Solo al crear: permite reintentar el envío sin duplicar el registro. */
+  clave_cliente?: string;
 };
 
 type ApiResponse<T> = { success: boolean; message?: string; data?: T };

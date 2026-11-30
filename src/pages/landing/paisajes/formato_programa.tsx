@@ -5,6 +5,7 @@ import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { pdfContenidoUrl, type BloquePublico } from "@/api/paisajesPublicosApi";
 import { EnlaceIncrustado, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
+import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import { youtubeId } from "@/lib/enlaces";
 import { listarProgramasPublicos, obtenerProgramaPublico, imagenProgramaUrl, type ProgramaPublicoDetalle, type ProgramaPublicoResumen } from "@/api/programasPublicosApi";
 import {
@@ -48,6 +49,7 @@ export type EditorialBlock =
   | { type: "image"; src: string; alt: string; caption?: string }
   | { type: "link"; url: string; text: string }
   | { type: "embed"; url: string }
+  | { type: "logos"; logos: { src: string }[] }
   | { type: "pdf"; id: string; name: string; size: number | null }
   | {
       type: "gallery";
@@ -317,6 +319,9 @@ export function EditorialContent({
           case "embed":
             return <EnlaceIncrustado key={i} url={block.url} />;
 
+          case "logos":
+            return <CarruselLogos key={i} logos={block.logos} />;
+
           case "pdf":
             return <VisorPdf key={i} vista={pdfContenidoUrl(block.id) || ""} descarga={pdfContenidoUrl(block.id, true) || ""} nombre={block.name} tamano={block.size} />;
 
@@ -377,6 +382,7 @@ function bloquesEditoriales(bloques: BloquePublico[], es: boolean): EditorialBlo
       case "subtitulo": out.push({type:"heading",text:textoPlano(text)}); break;
       case "imagen": out.push({type:"image",src:imagenProgramaUrl(b.id_imagen)||"",alt:pie,caption:leyenda(pie,b.imagen?.credito)}); break;
       case "carrusel": out.push({type:"gallery",images:(b.imagenes||[]).map(f=>({src:imagenProgramaUrl(f.id_imagen)||"",alt:(es?f.pie_es:f.pie_en)||pie,caption:leyenda((es?f.pie_es:f.pie_en)||pie,f.credito)}))}); break;
+      case "logos": out.push({type:"logos",logos:(b.imagenes||[]).map(f=>({src:imagenProgramaUrl(f.id_imagen)||""}))}); break;
       case "enlace": case "video": {
         if (!b.url) break;
         try {

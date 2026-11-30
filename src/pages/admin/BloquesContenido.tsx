@@ -1,8 +1,9 @@
 // Piezas compartidas por los editores de noticias, programas y paisajes:
 // el bloque PDF (subir archivo) y la ayuda del bloque Enlace.
 import { useEffect, useState, type ChangeEvent } from "react";
-import { FileText, FileUp } from "lucide-react";
-import type { PdfBloque } from "@/api/paisajesApi";
+import { ChevronLeft, ChevronRight, FileText, FileUp, ImagePlus, X } from "lucide-react";
+import { CarruselLogos } from "@/components/contenido/CarruselLogos";
+import type { ImagenPaisaje, PdfBloque } from "@/api/paisajesApi";
 import { pdfContenidoUrl } from "@/api/paisajesPublicosApi";
 import { VisorPdf } from "@/components/contenido/EnlaceIncrustado";
 import { detectarEnlace, NOMBRE_TIPO_ENLACE, tamanoLegible } from "@/lib/enlaces";
@@ -65,6 +66,67 @@ export function PdfEditor({ pdf, onChange }: { pdf: PdfBloque | undefined; onCha
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     <p className="text-xs text-muted-foreground">Máximo 10 MB. En la página se podrá ver y descargar. Si el PDF ya está publicado en internet o en Google Drive, también puedes usar un bloque Enlace.</p>
   </div>;
+}
+
+export const MAX_LOGOS = 30;
+
+function leerLogo(file: File): Promise<ImagenPaisaje> {
+  if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) return Promise.reject(new Error("Utiliza JPG, PNG, WEBP o GIF."));
+  if (file.size > 5 * 1024 * 1024) return Promise.reject(new Error("Cada logo debe pesar como máximo 5 MB."));
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("No se pudo leer el logo."));
+    reader.onload = () => typeof reader.result === "string"
+      ? resolve({ archivo: reader.result, nombre_archivo: file.name, credito: "" })
+      : reject(new Error("No se pudo leer el logo."));
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Bloque «Logos»: miniaturas que se pueden añadir de a varias, reordenar y quitar. */
+export function LogosEditor({ imagenes, onChange }: { imagenes: ImagenPaisaje[]; onChange: (cambiar: (logos: ImagenPaisaje[]) => ImagenPaisaje[]) => void }) {
+  const [error, setError] = useState("");
+  async function agregar(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+    setError("");
+    if (imagenes.length + files.length > MAX_LOGOS) { setError(`El carrusel admite un máximo de ${MAX_LOGOS} logos.`); return; }
+    try {
+      const nuevos = await Promise.all(files.map(leerLogo));
+      onChange((logos) => [...logos, ...nuevos].slice(0, MAX_LOGOS));
+    } catch (err) { setError(err instanceof Error ? err.message : "No se pudo leer el logo."); }
+  }
+  const mover = (i: number, paso: 1 | -1) => onChange((logos) => {
+    const copia = [...logos], a = copia[i], b = copia[i + paso];
+    if (!a || !b) return logos;
+    copia[i] = b; copia[i + paso] = a;
+    return copia;
+  });
+  const boton = "grid size-8 place-items-center rounded-lg text-slate-600 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30";
+  return <div className="space-y-3">
+    {imagenes.length > 0 && <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      {imagenes.map((img, i) => <li key={i} className="rounded-xl border border-border bg-background p-2">
+        <img src={img.archivo || ""} alt={img.nombre_archivo || `Logo ${i + 1}`} title={img.nombre_archivo} className="h-20 w-full rounded-none object-contain" />
+        <div className="mt-1 flex justify-center gap-0.5">
+          <button type="button" className={boton} disabled={i === 0} aria-label={`Mover logo ${i + 1} a la izquierda`} onClick={() => mover(i, -1)}><ChevronLeft className="size-4" /></button>
+          <button type="button" className={`${boton} !text-red-700`} aria-label={`Quitar logo ${i + 1}`} onClick={() => onChange((logos) => logos.filter((_, j) => j !== i))}><X className="size-4" /></button>
+          <button type="button" className={boton} disabled={i === imagenes.length - 1} aria-label={`Mover logo ${i + 1} a la derecha`} onClick={() => mover(i, 1)}><ChevronRight className="size-4" /></button>
+        </div>
+      </li>)}
+    </ul>}
+    <label className={`${secondary} cursor-pointer`}>
+      <ImagePlus className="size-4" />Añadir logos
+      <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={agregar} />
+    </label>
+    {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    <p className="text-xs text-muted-foreground">Puedes elegir varios a la vez (máximo {MAX_LOGOS}). Se muestran pequeños, uno al lado del otro y sin recortes. Recomendado: PNG con fondo transparente, de unos 400 × 300 px.</p>
+  </div>;
+}
+
+export function VistaPreviaLogos({ imagenes }: { imagenes: ImagenPaisaje[] | undefined }) {
+  const logos = (imagenes || []).filter((i) => i.archivo).map((i) => ({ src: i.archivo || "" }));
+  return logos.length ? <CarruselLogos logos={logos} /> : <p className="text-sm text-muted-foreground">Sin logos.</p>;
 }
 
 /** Vista previa del bloque PDF: el guardado se sirve desde la API; el nuevo, desde el archivo elegido. */

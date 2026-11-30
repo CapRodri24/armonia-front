@@ -34,6 +34,7 @@ CREATE TABLE contenido_editorial (
     tipo VARCHAR(12) NOT NULL CHECK (tipo IN ('paisaje', 'programa', 'noticia')),
     titulo_es TEXT NOT NULL,
     titulo_en TEXT NOT NULL,
+    clave_cliente UUID UNIQUE, -- evita duplicados al reintentar un envío sin conexión
     fecha_publicacion TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
@@ -80,8 +81,13 @@ CREATE TABLE noticia (
     id_categoria_noticia VARCHAR(30) NOT NULL REFERENCES categoria_noticia(id_categoria_noticia),
     autor VARCHAR(1000),
     fotos_por VARCHAR(200),
+    texto_imagenes_por VARCHAR(1000), -- excluye a autor y fotos_por
+    red_social VARCHAR(20), -- solo en la categoría 'social'
+    red_url VARCHAR(500),
     CONSTRAINT noticia_autor_no_vacio CHECK (autor IS NULL OR btrim(autor) <> ''),
-    CONSTRAINT noticia_fotos_por_no_vacio CHECK (fotos_por IS NULL OR btrim(fotos_por) <> '')
+    CONSTRAINT noticia_fotos_por_no_vacio CHECK (fotos_por IS NULL OR btrim(fotos_por) <> ''),
+    CONSTRAINT noticia_texto_imagenes_exclusivo CHECK (texto_imagenes_por IS NULL OR (btrim(texto_imagenes_por) <> '' AND autor IS NULL AND fotos_por IS NULL)),
+    CONSTRAINT noticia_red_social_valida CHECK ((red_social IS NULL AND red_url IS NULL) OR (red_social IS NOT NULL AND red_url IS NOT NULL AND btrim(red_url) <> '' AND id_categoria_noticia = 'social'))
 );
 
 -- 7b. ARCHIVOS PDF (antes de los bloques, que pueden incluir un PDF): se guarda el documento binario en PostgreSQL (BYTEA).
@@ -97,13 +103,13 @@ CREATE TABLE archivo_pdf (
 );
 
 -- 8. BLOQUES EDITORIALES CON ORDEN LIBRE.
--- Tipos: párrafo, subtítulo, imagen, carrusel, enlace, video y pdf.
+-- Tipos: párrafo, subtítulo, imagen, carrusel, logos (carrusel pequeño de logotipos), enlace, video y pdf.
 -- Los enlaces se reconocen en la web: YouTube, SoundCloud, Genially, PDF o página web.
 -- 'orden' puede reorganizarse sin cambiar el contenido del bloque.
 CREATE TABLE bloque_editorial (
     id_bloque BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_contenido BIGINT NOT NULL REFERENCES contenido_editorial(id_contenido) ON DELETE CASCADE,
-    tipo VARCHAR(12) NOT NULL CHECK (tipo IN ('parrafo', 'subtitulo', 'imagen', 'carrusel', 'enlace', 'video', 'pdf')),
+    tipo VARCHAR(12) NOT NULL CHECK (tipo IN ('parrafo', 'subtitulo', 'imagen', 'carrusel', 'logos', 'enlace', 'video', 'pdf')),
     orden INTEGER NOT NULL CHECK (orden > 0),
     texto_es TEXT,
     texto_en TEXT,
@@ -121,7 +127,7 @@ CREATE TABLE bloque_editorial (
             AND NULLIF(btrim(texto_en), '') IS NOT NULL
             AND id_imagen IS NULL AND url IS NULL AND id_archivo_pdf IS NULL)
         OR (tipo = 'imagen' AND id_imagen IS NOT NULL AND url IS NULL AND id_archivo_pdf IS NULL)
-        OR (tipo = 'carrusel' AND id_imagen IS NULL AND url IS NULL AND id_archivo_pdf IS NULL)
+        OR (tipo IN ('carrusel', 'logos') AND id_imagen IS NULL AND url IS NULL AND id_archivo_pdf IS NULL)
         OR (tipo IN ('enlace', 'video') AND NULLIF(btrim(url), '') IS NOT NULL AND id_imagen IS NULL AND id_archivo_pdf IS NULL)
         OR (tipo = 'pdf' AND id_archivo_pdf IS NOT NULL AND id_imagen IS NULL AND url IS NULL)
     )
@@ -312,7 +318,7 @@ CREATE TRIGGER promocion_actualizada BEFORE UPDATE ON souvenir_promocion
 -- 19. IMPEDIR AGREGAR FOTOS A BLOQUES QUE NO SEAN CARRUSELES.
 CREATE FUNCTION validar_foto_carrusel() RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM bloque_editorial WHERE id_bloque = NEW.id_bloque AND tipo = 'carrusel') THEN
+    IF NOT EXISTS (SELECT 1 FROM bloque_editorial WHERE id_bloque = NEW.id_bloque AND tipo IN ('carrusel', 'logos')) THEN
         RAISE EXCEPTION 'Las imágenes del carrusel requieren un bloque de tipo carrusel';
     END IF;
     RETURN NEW;
@@ -323,7 +329,7 @@ CREATE TRIGGER carrusel_tipo_valido BEFORE INSERT OR UPDATE OF id_bloque ON carr
 
 CREATE FUNCTION impedir_cambio_bloque_carrusel() RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN
-    IF OLD.tipo = 'carrusel' AND NEW.tipo <> 'carrusel'
+    IF OLD.tipo IN ('carrusel', 'logos') AND NEW.tipo <> OLD.tipo
        AND EXISTS (SELECT 1 FROM carrusel_imagen WHERE id_bloque = OLD.id_bloque) THEN
         RAISE EXCEPTION 'Elimina antes las imágenes del carrusel para cambiar su tipo';
     END IF;
@@ -346,6 +352,10 @@ BEGIN
     IF EXISTS (SELECT 1 FROM bloque_editorial WHERE id_bloque = objetivo AND tipo = 'carrusel')
        AND (SELECT COUNT(*) FROM carrusel_imagen WHERE id_bloque = objetivo) < 2 THEN
         RAISE EXCEPTION 'El carrusel % necesita como mínimo dos imágenes', objetivo;
+    END IF;
+    IF EXISTS (SELECT 1 FROM bloque_editorial WHERE id_bloque = objetivo AND tipo = 'logos')
+       AND NOT EXISTS (SELECT 1 FROM carrusel_imagen WHERE id_bloque = objetivo) THEN
+        RAISE EXCEPTION 'El carrusel de logos % necesita al menos un logo', objetivo;
     END IF;
     IF TG_TABLE_NAME = 'carrusel_imagen' AND TG_OP = 'UPDATE'
        AND OLD.id_bloque IS DISTINCT FROM NEW.id_bloque

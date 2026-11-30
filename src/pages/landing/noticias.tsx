@@ -15,6 +15,7 @@ import {
   NewsCard,
   useNewsItems,
 } from "./paisajes/noticias-mock";
+import { TarjetaRed } from "@/components/contenido/RedSocial";
 import FormatoNoticias from "./paisajes/formato-noticias";
 
 const headerFilters: Readonly<Record<string, string>> = {
@@ -57,12 +58,15 @@ export function Noticias({
   }, [key, hash, home, selectedFromHeader]);
 
   const normalized = query.trim().toLocaleLowerCase();
-  const filtered = items.filter((item) => {
+  // Las redes sociales no son noticias: solo aparecen en su propia categoría.
+  const noticias = items.filter((item) => !item.red);
+  const redes = category === "social" && !home ? items.filter((item) => item.red && `${item.title} ${item.redUrl}`.toLocaleLowerCase().includes(normalized)) : [];
+  const filtered = noticias.filter((item) => {
     const matchesCategory = category === "all" || item.category === category || (category === "multimedia" && ["videos", "infographics", "gallery"].includes(item.category));
     const searchText = `${item.title} ${item.text}`.toLocaleLowerCase();
     return matchesCategory && searchText.includes(normalized);
   });
-  const visible = home ? [...items].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 3) : filtered;
+  const visible = home ? [...noticias].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 3) : filtered;
   const categories = ["all", ...newsCategories, "multimedia", "social"];
   const label = (c: string) => {
     if (c === "all") return t<string>("news.allCategories");
@@ -103,6 +107,9 @@ export function Noticias({
             <p className="mt-1 text-center text-xs text-muted-foreground sm:hidden">{es ? "Desliza para explorar las categorías" : "Swipe to explore categories"}</p>
           </>
         )}
+        {redes.length > 0 && <ul aria-label={es ? "Redes sociales" : "Social media"} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {redes.map((item) => <li key={item.id} className="min-w-0"><TarjetaRed red={item.red} url={item.redUrl} /></li>)}
+        </ul>}
         {visible.length > 0 ? (
           <>
             <div aria-label={es ? "Listado de noticias" : "News list"} className="mt-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible lg:grid-cols-3">
@@ -118,9 +125,9 @@ export function Noticias({
               </p>
             )}
           </>
-        ) : (
+        ) : redes.length > 0 ? null : (
           <div className="mt-6 rounded-2xl bg-muted p-8 text-center text-muted-foreground">
-            <p>{category === "social" ? es ? "Todavía no hay publicaciones de redes sociales en los datos de demostración." : "No social media posts are available in the demo data yet." : t("news.empty")}</p>
+            <p>{category === "social" ? es ? "Pronto publicaremos aquí nuestras redes sociales." : "Our social media links will be available here soon." : t("news.empty")}</p>
             <Button variant="outline" className="mt-4" onClick={() => { setQuery(""); setCategory("all"); }}>{t("news.clear")}</Button>
           </div>
         )}

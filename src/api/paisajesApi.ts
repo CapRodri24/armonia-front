@@ -15,7 +15,7 @@ export type PdfBloque = {
   tamano_bytes?: number;
 };
 
-export type TipoBloquePaisaje = "parrafo" | "subtitulo" | "imagen" | "carrusel" | "enlace" | "video" | "pdf";
+export type TipoBloquePaisaje = "parrafo" | "subtitulo" | "imagen" | "carrusel" | "logos" | "enlace" | "video" | "pdf";
 
 export type BloquePaisaje = {
   id_bloque?: string;
@@ -50,6 +50,8 @@ export type PaisajeEntrada = {
   titulo_en: string;
   color: string;
   bloques: BloquePaisaje[];
+  /** Solo al crear: permite reintentar el envío sin duplicar el registro. */
+  clave_cliente?: string;
 };
 
 type ApiResponse<T> = { success: boolean; message?: string; data?: T };

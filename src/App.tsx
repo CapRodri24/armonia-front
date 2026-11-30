@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { DonationReminder, FloatingSideButtons } from "@/components/DonationForm";
+import { AnfitrionDialogos } from "@/pages/admin/Dialogo";
 import { AdminSidebar } from "@/components/AdminSidebar";
 import Home from "@/pages/landing/home";
 import Donar from "@/pages/landing/donar";
@@ -80,6 +81,6 @@ function ScrollToTop() {
 function rutasLocalizadas(clave:ClaveRuta,element:ReactNode){const r=RUTAS[clave];const rutas=[...new Set([r.interna,r.es,r.en].map(p=>p.length>1?p.replace(/\/+$/,""):p))];return rutas.map(path=><Route key={path} path={path} element={<PaginaLocalizada clave={clave}>{element}</PaginaLocalizada>}/>);}
 function NotFoundComponent(){return <div className="p-10 text-center">404 - No encontrado</div>;}
 function PublicLayout(){return <div className="flex min-h-screen flex-col"><Header/><main className="flex-1"><Outlet/></main><Footer/><DonationReminder/><FloatingSideButtons/></div>;}
-function AdminLayout(){return <div className="armonia-admin"><AdminSidebar/></div>;}
+function AdminLayout(){return <div className="armonia-admin"><AdminSidebar/><AnfitrionDialogos/></div>;}
 function AppRoutes(){const location=useLocation();if(location.pathname==="/login")return <div className="armonia-admin"><Login/></div>;return <Routes><Route element={<PublicLayout/>}>{rutasLocalizadas("inicio",<Home/>)}{rutasLocalizadas("donar",<Donar/>)}{rutasLocalizadas("nosotros",<Nosotros/>)}{rutasLocalizadas("contacto",<Contacto/>)}{rutasLocalizadas("miembro",<HazteMiembro/>)}{rutasLocalizadas("reservas",<VisitaNuestrasReservas/>)}{rutasLocalizadas("guiaAves",<GuiaDeCampoAves/>)}<Route path="/contacto/prensa" element={<Prensa/>}/><Route path="/contacto/souvenirs" element={<Souvenirs/>}/><Route path="/contacto/oficinas" element={<Oficinas/>}/>{rutasLocalizadas("noticias",<Noticias/>)}<Route path="/noticias/:id" element={<NoticiaDetalle/>}/><Route path="/programas" element={<Programas/>}/><Route path="/programas/:id" element={<ProgramaDetalle/>}/><Route path="/paisajes" element={<Paisajes/>}/><Route path="/recursos" element={<Recursos/>}/><Route path="/30-aniversario-de-armonia" element={<Aniversario/>}/><Route path={CRONICA_RUTA} element={<Suspense fallback={<div className="min-h-[70vh]"/>}><Cronica30/></Suspense>}/></Route><Route path="/admin" element={<AdminLayout/>}><Route index element={<Dashboard/>}/><Route path="paisajes" element={<PaisajesAdmin/>}/><Route path="noticias" element={<NoticiasAdmin/>}/><Route path="programas" element={<ProgramasAdmin/>}/><Route path="equipo" element={<EquipoAdmin/>}/><Route path="recursos" element={<RecursosAdmin/>}/><Route path="souvenirs" element={<SouvenirsAdmin/>}/><Route path="biblioteca" element={<Navigate to="/admin/recursos" replace/>}/></Route><Route path="*" element={<NotFoundComponent/>}/></Routes>;}
 export default function App(){return <QueryClientProvider client={queryClient}><I18nProvider><BrowserRouter><ScrollToTop/><AppRoutes/><Toaster/></BrowserRouter></I18nProvider></QueryClientProvider>;}

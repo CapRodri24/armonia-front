@@ -12,6 +12,9 @@ export type NoticiaResumen = {
   titulo_es: string;
   titulo_en: string;
   color: string;
+  /** Solo en la categoría «Redes sociales». */
+  red_social: string;
+  red_url: string;
   fecha_publicacion: string;
   updated_at: string;
   cantidad_bloques: number;
@@ -20,6 +23,7 @@ export type NoticiaResumen = {
 export type NoticiaDetalle = Omit<NoticiaResumen, "updated_at" | "cantidad_bloques"> & {
   autor: string;
   fotos_por: string;
+  texto_imagenes_por: string;
   bloques: BloquePaisaje[];
 };
 
@@ -32,9 +36,15 @@ export type NoticiaEntrada = {
   autor: string;
   /** Autor o autores de las fotografías (opcional). */
   fotos_por: string;
+  /** Autor del texto y de las imágenes; excluye a los dos anteriores (opcional). */
+  texto_imagenes_por: string;
+  red_social: string;
+  red_url: string;
   id_programa: string;
   id_categoria_noticia: string;
   bloques: BloquePaisaje[];
+  /** Solo al crear: permite reintentar el envío sin duplicar el registro. */
+  clave_cliente?: string;
 };
 
 type ApiResponse<T> = { success: boolean; message?: string; data?: T };

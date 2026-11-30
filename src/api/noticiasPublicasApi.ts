@@ -1,9 +1,9 @@
 import type { BloquePublico } from "./paisajesPublicosApi";
 const API_URL = String(import.meta.env["VITE_API_URL"] || "http://localhost:5000/api").replace(/\/+$/, "");
 export const imagenNoticiaUrl = (id: string | null | undefined) => id ? `${API_URL}/noticias/imagenes/${encodeURIComponent(id)}` : "";
-export type NoticiaPublicaBase = { id_noticia: string; id_programa: string | null; id_categoria_noticia: string; categoria_es: string; categoria_en: string; programa_titulo_es: string | null; programa_titulo_en: string | null; titulo_es: string; titulo_en: string; fecha_publicacion: string; };
+export type NoticiaPublicaBase = { id_noticia: string; id_programa: string | null; id_categoria_noticia: string; categoria_es: string; categoria_en: string; programa_titulo_es: string | null; programa_titulo_en: string | null; titulo_es: string; titulo_en: string; fecha_publicacion: string; red_social: string | null; red_url: string | null; };
 export type NoticiaPublicaResumen = NoticiaPublicaBase & { id_imagen_portada: string | null; descripcion_es: string | null; descripcion_en: string | null; };
-export type NoticiaPublicaDetalle = NoticiaPublicaBase & { id_contenido: string; autor: string | null; fotos_por: string | null; bloques: BloquePublico[]; };
+export type NoticiaPublicaDetalle = NoticiaPublicaBase & { id_contenido: string; autor: string | null; fotos_por: string | null; texto_imagenes_por: string | null; bloques: BloquePublico[]; };
 type Respuesta<T> = { success: boolean; data?: T; message?: string };
 
 async function obtener<T>(path: string, signal?: AbortSignal): Promise<T> {

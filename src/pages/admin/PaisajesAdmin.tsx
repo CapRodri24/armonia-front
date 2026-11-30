@@ -1,35 +1,33 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Eye, ImagePlus, Loader2, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import {
-  actualizarPaisaje,
-  crearPaisaje,
   eliminarPaisaje,
   listarPaisajes,
   obtenerPaisaje,
-  type BloquePaisaje,
   type ImagenPaisaje,
-  type PaisajeEntrada,
   type PaisajeResumen,
   type TipoBloquePaisaje,
 } from "@/api/paisajesApi";
 import { AdminHeading, Notice, Empty, Gallery, field, primary, secondary, panel } from "./ui";
-import { AyudaEnlace, PdfEditor, VistaPreviaPdf } from "./BloquesContenido";
+import { AyudaEnlace, LogosEditor, PdfEditor, VistaPreviaLogos, VistaPreviaPdf } from "./BloquesContenido";
 import { EditorTexto, estilosTextoEnriquecido } from "./EditorTexto";
 import { EnlaceIncrustado, GrillaVideos } from "@/components/contenido/EnlaceIncrustado";
 import { agruparVideos } from "@/lib/enlaces";
 import { sanitize, plain } from "./datos";
-import { withTranslator } from "./traduccion";
+import { ErrorBloque, esErrorRed, guardarPaisaje, traducirCamposPendientes, type BloqueLocal, type BorradorPaisaje } from "./guardado";
+import { conCopia, useProgreso, obtenerRegistro } from "./offline";
+import { confirmar } from "./Dialogo";
+import { AvisoProgreso, PanelPendientes } from "./Pendientes";
 
-type Borrador = PaisajeEntrada & { id_paisaje?: string };
 type ErrorCampo = { mensaje: string; destino: string };
-type BloqueLocal = BloquePaisaje & { localId: string };
-type BorradorLocal = Omit<Borrador, "bloques"> & { bloques: BloqueLocal[] };
+type BorradorLocal = BorradorPaisaje;
 
 const tipos: { tipo: TipoBloquePaisaje; nombre: string }[] = [
   { tipo: "parrafo", nombre: "Párrafo" },
   { tipo: "subtitulo", nombre: "Subtítulo" },
   { tipo: "imagen", nombre: "Imagen" },
   { tipo: "carrusel", nombre: "Carrusel" },
+  { tipo: "logos", nombre: "Logos" },
   { tipo: "enlace", nombre: "Enlace" },
   { tipo: "pdf", nombre: "PDF" },
 ];
@@ -39,7 +37,7 @@ let numeroLocal = 0;
 const idLocal = () => `bloque-${++numeroLocal}`;
 const crearBloque = (tipo: TipoBloquePaisaje): BloqueLocal => ({
   localId: idLocal(), tipo, texto_es: "", texto_en: "", pie_es: "", pie_en: "", url: "",
-  ...(tipo === "carrusel" ? { imagenes: [] } : {}),
+  ...(tipo === "carrusel" || tipo === "logos" ? { imagenes: [] } : {}),
 });
 
 function errorTexto(error: unknown): string {
@@ -119,6 +117,7 @@ function VistaPrevia({ borrador, idioma }: { borrador: BorradorLocal; idioma: "e
         if (b.tipo === "parrafo") return <div key={b.localId} className={`whitespace-pre-wrap leading-relaxed text-black ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(texto || "") }} />;
         if (b.tipo === "imagen") return <figure key={b.localId}>{textoImagen(b.imagen) && <img src={textoImagen(b.imagen)} alt="" className="w-full rounded-xl" />}{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
         if (b.tipo === "carrusel") return <figure key={b.localId}><Gallery images={(b.imagenes || []).map((foto) => textoImagen(foto)).filter(Boolean)} />{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
+        if (b.tipo === "logos") return <VistaPreviaLogos key={b.localId} imagenes={b.imagenes} />;
         if (b.tipo === "pdf") return <VistaPreviaPdf key={b.localId} pdf={b.pdf} />;
         return <EnlaceIncrustado key={b.localId} url={b.url} />;
       })}
@@ -136,10 +135,13 @@ export default function PaisajesAdmin() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [fotoError, setFotoError] = useState("");
+  const progreso = useProgreso<BorradorLocal>("paisajes", borrador);
+  const editando = useRef(false);
+  editando.current = borrador !== null;
 
   async function cargar() {
     setLoading(true);
-    try { setItems(await listarPaisajes()); setError(""); }
+    try { setItems(await conCopia("paisajes", listarPaisajes)); setError(""); }
     catch (e) { setError(errorTexto(e)); }
     finally { setLoading(false); }
   }
@@ -150,6 +152,9 @@ export default function PaisajesAdmin() {
   }
   function patchBloque(id: string, next: Partial<BloqueLocal>) {
     setBorrador((old) => old ? { ...old, bloques: old.bloques.map((b) => b.localId === id ? { ...b, ...next } : b) } : null);
+  }
+  function cambiarLogos(id: string, cambiar: (logos: ImagenPaisaje[]) => ImagenPaisaje[]) {
+    setBorrador((old) => old ? { ...old, bloques: old.bloques.map((b) => b.localId === id ? { ...b, imagenes: cambiar(b.imagenes || []) } : b) } : null);
   }
   function mover(id: string, incremento: number) {
     setBorrador((old) => {
@@ -166,17 +171,41 @@ export default function PaisajesAdmin() {
       return { ...old, bloques };
     });
   }
-  async function editar(id: string) {
+  const conIds = (b: BorradorLocal): BorradorLocal => ({ ...b, bloques: b.bloques.map((x) => ({ ...x, localId: idLocal() })) });
+  async function continuar(clave: string) {
     setBusy(true); setError(""); setSuccess("");
     try {
-      const data = await obtenerPaisaje(id);
-      setBorrador({ ...data, bloques: data.bloques.map((b) => ({ ...b, localId: idLocal() })) });
-      setIdioma("es");
+      const guardado = await progreso.continuar(clave, conIds);
+      if (guardado) { setBorrador(guardado); setIdioma("es"); }
     } catch (e) { setError(errorTexto(e)); }
     finally { setBusy(false); }
   }
+  async function editar(id: string) {
+    setError(""); setSuccess("");
+    const local = await obtenerRegistro(`paisajes:${id}`).catch(() => undefined);
+    if (local) {
+      const seguir = await confirmar({ tono: "aviso", titulo: "Tienes cambios sin subir", detalle: local.titulo || "Sin título", texto: "Este contenido tiene cambios guardados en este equipo. Puedes continuar con ellos o abrir la versión del servidor; si modificas esa versión, reemplazará a los cambios guardados.", aceptar: "Continuar con mis cambios", cancelar: "Abrir la del servidor" });
+      if (seguir === null) return;
+      if (seguir) return continuar(local.clave);
+    }
+    setBusy(true);
+    try {
+      const data = await obtenerPaisaje(id);
+      const abierto: BorradorLocal = { ...data, bloques: data.bloques.map((b) => ({ ...b, localId: idLocal() })) };
+      progreso.iniciar(abierto, id, items.find((item) => item.id_paisaje === id)?.updated_at ?? "");
+      setBorrador(abierto);
+      setIdioma("es");
+    } catch (e) { setError(esErrorRed(e) ? "Sin conexión no se puede abrir este contenido. Los que ya empezaste a editar aparecen en «Guardado en este equipo»." : errorTexto(e)); }
+    finally { setBusy(false); }
+  }
+  async function cerrar() {
+    await progreso.cerrar();
+    setBorrador(null); setError("");
+  }
   function nuevo() {
-    setBorrador(vacio()); setIdioma("es"); setError(""); setSuccess("");
+    const inicial: BorradorLocal = vacio();
+    progreso.iniciar(inicial, "", "");
+    setBorrador(inicial); setIdioma("es"); setError(""); setSuccess("");
   }
   function irAError(destino: string) {
     window.requestAnimationFrame(() => {
@@ -194,6 +223,8 @@ export default function PaisajesAdmin() {
         return { mensaje: "Debes adjuntar la fotografía del bloque imagen.", destino: `bloque-${bloque.localId}` };
       if (bloque.tipo === "carrusel" && ((bloque.imagenes?.length || 0) < 2 || bloque.imagenes?.some((imagen) => !imagen.id_imagen && !imagen.archivo)))
         return { mensaje: "Cada carrusel necesita al menos dos fotografías cargadas.", destino: `bloque-${bloque.localId}` };
+      if (bloque.tipo === "logos" && !bloque.imagenes?.length)
+        return { mensaje: "Sube al menos un logo en el carrusel de logos.", destino: `bloque-${bloque.localId}` };
       if (bloque.tipo === "pdf" && !bloque.pdf?.archivo && !bloque.pdf?.id_archivo_pdf)
         return { mensaje: "Sube el archivo PDF del bloque.", destino: `bloque-${bloque.localId}` };
       if (["enlace", "video"].includes(bloque.tipo)) {
@@ -241,39 +272,6 @@ export default function PaisajesAdmin() {
       irAError(`bloque-${id}`);
     }
   }
-  async function traducirCamposPendientes(origen: BorradorLocal): Promise<BorradorLocal> {
-    const traducido: BorradorLocal = {
-      ...origen,
-      bloques: origen.bloques.map((bloque) => ({
-        ...bloque,
-        ...(bloque.imagen ? { imagen: { ...bloque.imagen } } : {}),
-        ...(bloque.imagenes ? { imagenes: bloque.imagenes.map((imagen) => ({ ...imagen })) } : {}),
-      })),
-    };
-    const faltaIngles = (traducido.titulo_es.trim() && !traducido.titulo_en.trim()) ||
-      traducido.bloques.some((bloque) =>
-        (["parrafo", "subtitulo"].includes(bloque.tipo) && plain(bloque.texto_es || "") && !plain(bloque.texto_en || "")) ||
-        (bloque.pie_es?.trim() && !bloque.pie_en?.trim())
-      );
-    if (!faltaIngles) return traducido;
-
-    await withTranslator(async (traducir) => {
-      if (traducido.titulo_es.trim() && !traducido.titulo_en.trim()) {
-        traducido.titulo_en = await traducir(traducido.titulo_es);
-      }
-      for (const bloque of traducido.bloques) {
-        if (["parrafo", "subtitulo"].includes(bloque.tipo) &&
-            plain(bloque.texto_es || "") && !plain(bloque.texto_en || "")) {
-          bloque.texto_en = await traducir(bloque.texto_es || "", bloque.tipo === "parrafo");
-        }
-        if (bloque.pie_es?.trim() && !bloque.pie_en?.trim()) {
-          bloque.pie_en = await traducir(bloque.pie_es);
-        }
-      }
-    });
-    return traducido;
-  }
-
   async function cambiarIdioma(siguiente: "es" | "en") {
     if (busy || !borrador || idioma === siguiente) return;
     if (siguiente === "es") { setIdioma("es"); return; }
@@ -298,29 +296,28 @@ export default function PaisajesAdmin() {
     const errorValidacion = validar(borrador);
     if (errorValidacion) { setError(errorValidacion.mensaje); irAError(errorValidacion.destino); return; }
     setBusy(true); setError(""); setSuccess("");
+    const pendiente = async () => {
+      if (!await progreso.encolar()) { setError("No hay conexión y no se pudo guardar el contenido en este equipo. No cierres esta página."); return; }
+      setBorrador(null);
+      setSuccess("Sin conexión: el paisaje quedó en este equipo y se subirá automáticamente cuando vuelva el internet.");
+    };
     try {
-      const traducido = await traducirCamposPendientes(borrador);
-      if (!traducido.titulo_en.trim()) throw new Error("No se pudo traducir el título al inglés. Inténtalo de nuevo.");
-      const bloqueIncompleto = traducido.bloques.find((bloque) =>
-        ["parrafo", "subtitulo"].includes(bloque.tipo) && !plain(bloque.texto_en || "")
-      );
-      if (bloqueIncompleto) {
-        setIdioma("en");
-        irAError(`bloque-${bloqueIncompleto.localId}`);
-        throw new Error("No se pudo traducir uno de los bloques al inglés. Inténtalo de nuevo.");
-      }
-      const { id_paisaje, titulo_es, titulo_en, color, bloques } = traducido;
-      const datos: PaisajeEntrada = { titulo_es, titulo_en, color, bloques: bloques.map(({ localId, ...bloque }) => bloque) };
-      if (id_paisaje) await actualizarPaisaje(id_paisaje, datos);
-      else await crearPaisaje(datos);
+      if (!navigator.onLine) return await pendiente();
+      await guardarPaisaje(borrador, progreso.envio());
+      const esEdicion = Boolean(borrador.id_paisaje);
+      await progreso.terminar();
       setBorrador(null);
       await cargar();
-      setSuccess(id_paisaje ? "" : "Paisaje creado correctamente en PostgreSQL.");
-    } catch (e) { setError(errorTexto(e)); }
+      setSuccess(esEdicion ? "" : "Paisaje creado correctamente en PostgreSQL.");
+    } catch (e) {
+      if (esErrorRed(e)) return await pendiente();
+      if (e instanceof ErrorBloque) { setIdioma("en"); irAError(e.destino); }
+      setError(errorTexto(e));
+    }
     finally { setBusy(false); }
   }
   async function borrar(item: PaisajeResumen) {
-    if (!window.confirm(`¿Eliminar «${item.titulo_es}»? Esta acción no se puede deshacer.`)) return;
+    if (!await confirmar({ tono: "peligro", titulo: "¿Eliminar este paisaje?", detalle: item.titulo_es, texto: "Esta acción no se puede deshacer.", aceptar: "Eliminar" })) return;
     setBusy(true); setError(""); setSuccess("");
     try { await eliminarPaisaje(item.id_paisaje); await cargar(); setSuccess("Paisaje eliminado correctamente."); }
     catch (e) { setError(errorTexto(e)); }
@@ -336,12 +333,13 @@ export default function PaisajesAdmin() {
         {!borrador && <button type="button" className={primary} onClick={nuevo} disabled={busy}><Plus className="size-5" />Añadir paisaje</button>}
       </div>
       <Notice error={error} success={success} />
+      {!borrador && <PanelPendientes modulo="paisajes" ocupado={busy} onContinuar={(clave) => { void continuar(clave); }} onSubido={() => { if (!editando.current) { setSuccess("Se subió el contenido que estaba pendiente."); void cargar(); } }} />}
       {borrador ? (
         <div className="grid items-start gap-5 xl:grid-cols-2">
           <form className={`${panel} space-y-5`} onSubmit={guardar}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-xl text-brand-deep">{borrador.id_paisaje ? "Editar paisaje" : "Nuevo paisaje"}</h2>
-              <button type="button" className={secondary} onClick={() => { setBorrador(null); setError(""); }} disabled={busy}><X className="size-4" />Cerrar</button>
+              <button type="button" className={secondary} onClick={() => { void cerrar(); }} disabled={busy}><X className="size-4" />Cerrar</button>
             </div>
             <fieldset disabled={busy} className="space-y-5">
               <div className="grid gap-3">
@@ -391,6 +389,7 @@ export default function PaisajesAdmin() {
                     <input type="url" data-field-id={`url-${b.localId}`} className={field} value={b.url || ""} onChange={(e) => patchBloque(b.localId, { url: e.target.value, tipo: "enlace" })} placeholder="https://" />
                     <AyudaEnlace url={b.url || ""} />
                   </label>}
+                  {b.tipo === "logos" && <LogosEditor imagenes={b.imagenes || []} onChange={(cambiar) => cambiarLogos(b.localId, cambiar)} />}
                   {b.tipo === "pdf" && <PdfEditor pdf={b.pdf} onChange={(pdf) => patchBloque(b.localId, { pdf })} />}
                   {(["imagen", "carrusel"].includes(b.tipo)) && <label className="block text-sm font-medium">Pie de fotografía
                     <input className={field} value={b.pie_es || ""} onChange={(e) => patchBloque(b.localId, { pie_es: e.target.value, pie_en: "" })} />
@@ -400,6 +399,7 @@ export default function PaisajesAdmin() {
               <div className="flex flex-wrap gap-2 border-t border-border pt-4">
                 {tipos.map((tipo) => <button key={tipo.tipo} type="button" className={secondary} onClick={() => patch({ bloques: [...borrador.bloques, crearBloque(tipo.tipo)] })}><Plus className="size-4" />{tipo.nombre}</button>)}
               </div>
+              <AvisoProgreso estado={progreso.estado} />
               <button type="submit" className={`${primary} w-full`} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{busy ? "Guardando…" : "Guardar paisaje"}</button>
             </fieldset>
           </form>

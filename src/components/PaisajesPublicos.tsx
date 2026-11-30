@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { EnlaceIncrustado, GrillaVideos, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
+import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import { agruparVideos } from "@/lib/enlaces";
 import {
   imagenPaisajeUrl, listarPaisajesPublicos, obtenerPaisajePublico, pdfContenidoUrl,
@@ -64,6 +65,7 @@ function RenderBloque({ bloque }: { bloque: BloquePublico }) {
     return <figure><Imagen id={bloque.id_imagen} alt={pie} className="max-h-[650px] w-full rounded-2xl bg-muted object-contain" />{(pie || credito) && <figcaption className="mt-3 text-center text-sm text-muted-foreground">{pie}{pie && credito ? " · " : ""}{credito}</figcaption>}</figure>;
   }
   if (bloque.tipo === "carrusel") return <Galeria fotos={bloque.imagenes || []} pie={pie} />;
+  if (bloque.tipo === "logos") return <CarruselLogos logos={(bloque.imagenes || []).map((f) => ({ src: imagenPaisajeUrl(f.id_imagen) || "" }))} />;
   // YouTube, SoundCloud, Genially, PDF o página web: se reconoce por el enlace.
   if (bloque.tipo === "video" || bloque.tipo === "enlace") return <EnlaceIncrustado url={bloque.url} />;
   if (bloque.tipo === "pdf") return bloque.id_archivo_pdf ? <VisorPdf vista={pdfContenidoUrl(bloque.id_archivo_pdf) || ""} descarga={pdfContenidoUrl(bloque.id_archivo_pdf, true) || ""} nombre={bloque.pdf_nombre || "documento.pdf"} tamano={bloque.pdf_tamano} /> : null;
