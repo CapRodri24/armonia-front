@@ -6,6 +6,7 @@ import type { BloquePublico } from "@/api/paisajesPublicosApi";
 import { obtenerNoticiaPublica, imagenNoticiaUrl, type NoticiaPublicaDetalle } from "@/api/noticiasPublicasApi";
 import { EditorialContent, type EditorialBlock } from "./formato_programa";
 import { TarjetaRed } from "@/components/contenido/RedSocial";
+import { leerHitos } from "@/components/contenido/BloquesNarrativos";
 import { youtubeId } from "@/lib/enlaces";
 import { sanitize, plain } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
@@ -24,6 +25,8 @@ function bloquesEditoriales(bloques: BloquePublico[], es: boolean): EditorialBlo
       case "subtitulo": out.push({type:"heading",text:textoPlano(text)}); break;
       case "imagen": out.push({type:"image",src:imagenNoticiaUrl(b.id_imagen)||"",alt:pie,caption:leyenda(pie,b.imagen?.credito)}); break;
       case "carrusel": out.push({type:"gallery",images:(b.imagenes||[]).map(f=>({src:imagenNoticiaUrl(f.id_imagen)||"",alt:(es?f.pie_es:f.pie_en)||pie,caption:leyenda((es?f.pie_es:f.pie_en)||pie,f.credito)}))}); break;
+      case "cifra": { const c = {valor:textoPlano(text),texto:pie}; const last = out[out.length-1]; if (last?.type === "cifras") last.items.push(c); else out.push({type:"cifras",items:[c]}); break; }
+      case "linea_tiempo": out.push({type:"timeline",items:leerHitos(text)}); break;
       case "logos": out.push({type:"logos",logos:(b.imagenes||[]).map(f=>({src:imagenNoticiaUrl(f.id_imagen)||""}))}); break;
       case "enlace": case "video": {
         if (!b.url) break;

@@ -10,9 +10,9 @@ const channels = [
   { es: "WhatsApp", en: "WhatsApp", value: "+591 72149863", href: "https://wa.me/59172149863", icon: MessageCircle },
 ] as const;
 const offices = [
-  { city: "Cochabamba", address: "Calle Fausto Reynaga entre Pantaleón Dalence y 27 de Julio – Colcapirhua – Cochabamba", phone: "72130361", whatsapp: "71091062", map: "https://www.google.com/maps/place/Asociaci%C3%B3n+Civil+Armon%C3%ADa/@-17.384461,-66.2196773,296m/data=!3m1!1e3!4m12!1m5!3m4!2zMTfCsDIzJzA0LjQiUyA2NsKwMTMnMDYuMSJX!8m2!3d-17.3845556!4d-66.2183611!3m5!1s0x93e3730036686db3:0xf8fe3caf621b5723!8m2!3d-17.3845564!4d-66.2184627!16s%2Fg%2F11lnwv7yfv?hl=en&entry=ttu" },
-  { city: "Santa Cruz", address: "Avenida Lomas de Arena Nº 400. Barrio Palmira 8. Zona Palmasola. Casilla de correo 3566. Santa Cruz de la Sierra, Bolivia", phone: "72149863", whatsapp: "72149863", map: "https://www.google.com/maps/place//@-17.875953,-63.1928139,14.96z/data=!4m6!1m5!3m4!2zMTfCsDUyJzM5LjgiUyA2M8KwMTEnMDguMiJX!8m2!3d-17.877723!4d-63.1856078?entry=ttu" },
-  { city: "Trinidad", address: "Av. Principal N°10 Urbanización El Palmar", phone: "72149863", whatsapp: "72149863", map: "https://maps.app.goo.gl/gWu8LxgDWmXtwXsYA" },
+  { city: "Cochabamba", address: "Urb. Copesa, Calle Fausto Reynaga entre Pantaleón Dalence y 27 de Julio, S/N – Colcapirhua, Cochabamba", phone: "72130361", whatsapp: "71091062", map: "https://www.google.com/maps/place/Asociaci%C3%B3n+Civil+Armon%C3%ADa/@-17.384461,-66.2196773,296m/data=!3m1!1e3!4m12!1m5!3m4!2zMTfCsDIzJzA0LjQiUyA2NsKwMTMnMDYuMSJX!8m2!3d-17.3845556!4d-66.2183611!3m5!1s0x93e3730036686db3:0xf8fe3caf621b5723!8m2!3d-17.3845564!4d-66.2184627!16s%2Fg%2F11lnwv7yfv?hl=en&entry=ttu" },
+  { city: "Santa Cruz", address: "Av. Lomas de Arena 400, Barrio Palmira. Santa Cruz de la Sierra, Bolivia", phone: "72149863", whatsapp: "72149863", map: "https://www.google.com/maps/place//@-17.875953,-63.1928139,14.96z/data=!4m6!1m5!3m4!2zMTfCsDUyJzM5LjgiUyA2M8KwMTEnMDguMiJX!8m2!3d-17.877723!4d-63.1856078?entry=ttu" },
+  { city: "Trinidad", address: "Urb. El Palmar, Av. Principal 10. Trinidad, Beni", phone: "72149863", whatsapp: "72149863", map: "https://maps.app.goo.gl/gWu8LxgDWmXtwXsYA" },
 ] as const;
 
 export function CanalesContacto() {

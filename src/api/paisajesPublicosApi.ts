@@ -21,7 +21,7 @@ export type FotoPublica = {
 
 export type BloquePublico = {
   id_bloque: string;
-  tipo: "parrafo" | "subtitulo" | "imagen" | "carrusel" | "logos" | "enlace" | "video" | "pdf";
+  tipo: "parrafo" | "subtitulo" | "imagen" | "carrusel" | "logos" | "enlace" | "video" | "pdf" | "cifra" | "linea_tiempo";
   orden: number;
   texto_es: string | null;
   texto_en: string | null;

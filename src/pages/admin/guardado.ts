@@ -15,6 +15,9 @@ export type BorradorNoticia = Omit<NoticiaEntrada, "bloques"> & { id_noticia?: s
 export type BorradorPrograma = Omit<ProgramaEntrada, "bloques"> & { id_programa?: string; bloques: BloqueLocal[] };
 export type BorradorPaisaje = Omit<PaisajeEntrada, "bloques"> & { id_paisaje?: string; bloques: BloqueLocal[] };
 
+/** Bloques con texto que se traduce al inglés al guardar. */
+export const TEXTOS: string[] = ["parrafo", "subtitulo", "cifra", "linea_tiempo"];
+
 export class ErrorBloque extends Error {
   constructor(message: string, public destino: string) { super(message); }
 }
@@ -34,7 +37,7 @@ export async function traducirCamposPendientes<T extends BorradorBase>(origen: T
   };
   const faltaIngles = (traducido.titulo_es.trim() && !traducido.titulo_en.trim()) ||
     traducido.bloques.some((bloque) =>
-      (["parrafo", "subtitulo"].includes(bloque.tipo) && plain(bloque.texto_es || "") && !plain(bloque.texto_en || "")) ||
+      (TEXTOS.includes(bloque.tipo) && plain(bloque.texto_es || "") && !plain(bloque.texto_en || "")) ||
       (bloque.pie_es?.trim() && !bloque.pie_en?.trim())
     );
   if (!faltaIngles) return traducido;
@@ -44,7 +47,7 @@ export async function traducirCamposPendientes<T extends BorradorBase>(origen: T
       traducido.titulo_en = await traducir(traducido.titulo_es);
     }
     for (const bloque of traducido.bloques) {
-      if (["parrafo", "subtitulo"].includes(bloque.tipo) &&
+      if (TEXTOS.includes(bloque.tipo) &&
           plain(bloque.texto_es || "") && !plain(bloque.texto_en || "")) {
         bloque.texto_en = await traducir(bloque.texto_es || "", bloque.tipo === "parrafo");
       }
@@ -59,7 +62,7 @@ export async function traducirCamposPendientes<T extends BorradorBase>(origen: T
 async function preparar<T extends BorradorBase>(borrador: T): Promise<T> {
   const traducido = await traducirCamposPendientes(borrador);
   if (!traducido.titulo_en.trim()) throw new Error("No se pudo traducir el título al inglés. Inténtalo de nuevo.");
-  const incompleto = traducido.bloques.find((bloque) => ["parrafo", "subtitulo"].includes(bloque.tipo) && !plain(bloque.texto_en || ""));
+  const incompleto = traducido.bloques.find((bloque) => TEXTOS.includes(bloque.tipo) && !plain(bloque.texto_en || ""));
   if (incompleto) throw new ErrorBloque("No se pudo traducir uno de los bloques al inglés. Inténtalo de nuevo.", `bloque-${incompleto.localId}`);
   return traducido;
 }

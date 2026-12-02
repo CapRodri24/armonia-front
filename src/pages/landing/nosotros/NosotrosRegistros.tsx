@@ -10,6 +10,7 @@ import {
 import { useI18n } from "@/i18n/I18nProvider";
 import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
+import { Agradecimientos, ListasEquipo, ListasJunta } from "@/components/nosotros/ListasInforme";
 
 import {
   listarNosotros,
@@ -359,6 +360,10 @@ export default function NosotrosRegistros({
               </div>
             );
           })}
+
+        {!loading && !error && category === "junta-directiva" && <ListasJunta es={es} />}
+        {!loading && !error && category === "equipo" && <ListasEquipo es={es} />}
+        {category === "socios" && <Agradecimientos es={es} />}
       </div>
     </section>
   );

@@ -5,6 +5,8 @@ import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { pdfContenidoUrl, type BloquePublico } from "@/api/paisajesPublicosApi";
 import { EnlaceIncrustado, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
+import { GrupoCifras, LineaTiempo, leerHitos } from "@/components/contenido/BloquesNarrativos";
+import { varsPaisaje } from "@/components/contenido/LineaPaisaje";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import { youtubeId } from "@/lib/enlaces";
 import { listarProgramasPublicos, obtenerProgramaPublico, imagenProgramaUrl, type ProgramaPublicoDetalle, type ProgramaPublicoResumen } from "@/api/programasPublicosApi";
@@ -50,6 +52,8 @@ export type EditorialBlock =
   | { type: "link"; url: string; text: string }
   | { type: "embed"; url: string }
   | { type: "logos"; logos: { src: string }[] }
+  | { type: "cifras"; items: { valor: string; texto: string }[] }
+  | { type: "timeline"; items: { anio: string; texto: string }[] }
   | { type: "pdf"; id: string; name: string; size: number | null }
   | {
       type: "gallery";
@@ -322,6 +326,12 @@ export function EditorialContent({
           case "logos":
             return <CarruselLogos key={i} logos={block.logos} />;
 
+          case "cifras":
+            return <GrupoCifras key={i} cifras={block.items} />;
+
+          case "timeline":
+            return <LineaTiempo key={i} hitos={block.items} />;
+
           case "pdf":
             return <VisorPdf key={i} vista={pdfContenidoUrl(block.id) || ""} descarga={pdfContenidoUrl(block.id, true) || ""} nombre={block.name} tamano={block.size} />;
 
@@ -383,6 +393,8 @@ function bloquesEditoriales(bloques: BloquePublico[], es: boolean): EditorialBlo
       case "imagen": out.push({type:"image",src:imagenProgramaUrl(b.id_imagen)||"",alt:pie,caption:leyenda(pie,b.imagen?.credito)}); break;
       case "carrusel": out.push({type:"gallery",images:(b.imagenes||[]).map(f=>({src:imagenProgramaUrl(f.id_imagen)||"",alt:(es?f.pie_es:f.pie_en)||pie,caption:leyenda((es?f.pie_es:f.pie_en)||pie,f.credito)}))}); break;
       case "logos": out.push({type:"logos",logos:(b.imagenes||[]).map(f=>({src:imagenProgramaUrl(f.id_imagen)||""}))}); break;
+      case "cifra": { const c = {valor:textoPlano(text),texto:pie}; const last = out[out.length-1]; if (last?.type === "cifras") last.items.push(c); else out.push({type:"cifras",items:[c]}); break; }
+      case "linea_tiempo": out.push({type:"timeline",items:leerHitos(text)}); break;
       case "enlace": case "video": {
         if (!b.url) break;
         try {
@@ -422,7 +434,7 @@ export default function FormatoPrograma({ id }: { id: string }) {
     });
     return () => controller.abort();
   }, [id, intento]);
-  return <article className="min-h-[65vh] overflow-x-clip bg-background">
+  return <article className="min-h-[65vh] overflow-x-clip bg-background" style={data ? varsPaisaje(data.color) : undefined}>
     <div className="container-site py-8 sm:py-16"><div className="mx-auto max-w-4xl">
       <Link to={data ? `/paisajes?paisaje=${encodeURIComponent(data.id_paisaje)}#programas` : "/programas"} className="mb-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline sm:mb-8">
         <ArrowLeft className="size-4" />{data ? (es ? "Volver al paisaje" : "Back to landscape") : (es ? "Volver a programas" : "Back to programs")}

@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { EnlaceIncrustado, GrillaVideos, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
+import { GrupoCifras, LineaTiempo, leerHitos, segmentar } from "@/components/contenido/BloquesNarrativos";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
 import { LineaPaisaje, colorPaisaje, textoSobre, varsPaisaje } from "@/components/contenido/LineaPaisaje";
-import { agruparVideos } from "@/lib/enlaces";
 import {
   imagenPaisajeUrl, listarPaisajesPublicos, obtenerPaisajePublico, pdfContenidoUrl,
   type FotoPublica, type PaisajePublicoResumen, type PaisajePublicoDetalle,
@@ -67,6 +67,8 @@ function RenderBloque({ bloque }: { bloque: BloquePublico }) {
     return <figure><Imagen id={bloque.id_imagen} alt={pie} className="max-h-[650px] w-full rounded-2xl bg-muted object-contain" />{(pie || credito) && <figcaption className="mt-3 text-center text-sm text-muted-foreground">{pie}{pie && credito ? " · " : ""}{credito}</figcaption>}</figure>;
   }
   if (bloque.tipo === "carrusel") return <Galeria fotos={bloque.imagenes || []} pie={pie} />;
+  if (bloque.tipo === "linea_tiempo") return <LineaTiempo hitos={leerHitos(text)} />;
+  if (bloque.tipo === "cifra") return <GrupoCifras cifras={[{ valor: text.replace(/<[^>]*>/g, ""), texto: pie }]} />;
   if (bloque.tipo === "logos") return <CarruselLogos logos={(bloque.imagenes || []).map((f) => ({ src: imagenPaisajeUrl(f.id_imagen) || "" }))} />;
   // YouTube, SoundCloud, Genially, PDF o página web: se reconoce por el enlace.
   if (bloque.tipo === "video" || bloque.tipo === "enlace") return <EnlaceIncrustado url={bloque.url} />;
@@ -216,7 +218,7 @@ export function DetallePaisajePublico({ id }: { id: string }) {
         <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-brand-deep sm:text-5xl">{es ? data.titulo_es : data.titulo_en}</h1>
         <LineaPaisaje nombre={data.titulo_es} color={data.color} className="mt-4 h-8 w-36 sm:h-10 sm:w-44" />
       </header>
-      {data.bloques.length ? <div className="space-y-7 sm:space-y-9 [&>h2]:border-l-4 [&>h2]:border-[var(--paisaje)] [&>h2]:pl-3">{agruparVideos(data.bloques, (b) => (b.tipo === "enlace" || b.tipo === "video") ? b.url : null).map((seg) => seg.tipo === "videos" ? <GrillaVideos key={seg.items[0]?.id_bloque} ids={seg.ids} /> : <RenderBloque key={seg.item.id_bloque} bloque={seg.item} />)}</div> : <Mensaje mensaje={es ? "Próximamente compartiremos más información sobre este paisaje." : "More information about this landscape will be available soon."} />}
+      {data.bloques.length ? <div className="space-y-7 sm:space-y-9 [&>h2]:border-l-4 [&>h2]:border-[var(--paisaje)] [&>h2]:pl-3">{segmentar(data.bloques, (b) => b.tipo === "cifra", (b) => (b.tipo === "enlace" || b.tipo === "video") ? b.url : null).map((seg) => seg.tipo === "cifras" ? <GrupoCifras key={seg.items[0]?.id_bloque} cifras={seg.items.map((c) => ({ valor: ((es ? c.texto_es : c.texto_en) || "").replace(/<[^>]*>/g, ""), texto: (es ? c.pie_es : c.pie_en) || "" }))} /> : seg.tipo === "videos" ? <GrillaVideos key={seg.items[0]?.id_bloque} ids={seg.ids} /> : <RenderBloque key={seg.item.id_bloque} bloque={seg.item} />)}</div> : <Mensaje mensaje={es ? "Próximamente compartiremos más información sobre este paisaje." : "More information about this landscape will be available soon."} />}
       <ProgramasAsociados programas={Array.isArray(data.programas) ? data.programas : []} />
     </>}
   </div></div></article>;

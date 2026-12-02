@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, FileText, Heart, Users, Coins, BookMarked } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { ProximosTreinta } from "@/components/ProximosTreinta";
 import { CRONICA_RUTA } from "@/content/rutasContenido";
 
 // Imágenes copiadas del sitio de Armonía a public/images/aniversario.
@@ -172,5 +173,6 @@ export default function Aniversario() {
       <img src={imagenes.lineaTiempo} alt={t.lineaTiempoAlt} loading="lazy" className="mx-auto mt-8 block h-auto w-full max-w-5xl" />
     </section>
 
+    <ProximosTreinta es={lang !== "en"} />
   </main>;
 }

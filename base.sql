@@ -105,13 +105,13 @@ CREATE TABLE archivo_pdf (
 );
 
 -- 8. BLOQUES EDITORIALES CON ORDEN LIBRE.
--- Tipos: párrafo, subtítulo, imagen, carrusel, logos (carrusel pequeño de logotipos), enlace, video y pdf.
+-- Tipos: párrafo, subtítulo, imagen, carrusel, logos (carrusel pequeño de logotipos), enlace, video, pdf, cifra (dato destacado) y linea_tiempo (hitos por año).
 -- Los enlaces se reconocen en la web: YouTube, SoundCloud, Genially, PDF o página web.
 -- 'orden' puede reorganizarse sin cambiar el contenido del bloque.
 CREATE TABLE bloque_editorial (
     id_bloque BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_contenido BIGINT NOT NULL REFERENCES contenido_editorial(id_contenido) ON DELETE CASCADE,
-    tipo VARCHAR(12) NOT NULL CHECK (tipo IN ('parrafo', 'subtitulo', 'imagen', 'carrusel', 'logos', 'enlace', 'video', 'pdf')),
+    tipo VARCHAR(12) NOT NULL CHECK (tipo IN ('parrafo', 'subtitulo', 'imagen', 'carrusel', 'logos', 'enlace', 'video', 'pdf', 'cifra', 'linea_tiempo')),
     orden INTEGER NOT NULL CHECK (orden > 0),
     texto_es TEXT,
     texto_en TEXT,
@@ -124,7 +124,7 @@ CREATE TABLE bloque_editorial (
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
     CONSTRAINT bloque_orden_unico UNIQUE (id_contenido, orden) DEFERRABLE INITIALLY DEFERRED,
     CONSTRAINT bloque_campos_segun_tipo CHECK (
-        (tipo IN ('parrafo', 'subtitulo')
+        (tipo IN ('parrafo', 'subtitulo', 'cifra', 'linea_tiempo')
             AND NULLIF(btrim(texto_es), '') IS NOT NULL
             AND NULLIF(btrim(texto_en), '') IS NOT NULL
             AND id_imagen IS NULL AND url IS NULL AND id_archivo_pdf IS NULL)
