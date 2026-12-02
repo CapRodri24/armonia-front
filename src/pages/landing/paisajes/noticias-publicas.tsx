@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, ImageOff } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
+import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
 import { useI18n } from "@/i18n/I18nProvider";
 import { imagenNoticiaUrl, listarNoticiasPublicas, type NoticiaPublicaResumen } from "@/api/noticiasPublicasApi";
 
@@ -32,12 +33,12 @@ export function NewsCard({item,featured=false}:{item:NewsItem;featured?:boolean}
   useEffect(()=>setFallo(false),[item.image]);
   return <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background transition-all duration-300 hover:border-primary/50 hover:shadow-card">
     <Link to={`/noticias/${encodeURIComponent(item.id)}`} className={`relative block overflow-hidden bg-muted ${featured?"aspect-[16/7]":"aspect-[16/10]"}`}>
-      {item.image&&!fallo?<img src={item.image} alt={item.title} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" onError={()=>setFallo(true)}/>:<div className="grid size-full place-items-center text-muted-foreground"><ImageOff className="size-10 opacity-40" aria-hidden="true"/></div>}
+      {item.image&&!fallo?<img src={item.image} alt={item.title} loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" onError={()=>setFallo(true)}/>:<SinFoto className="size-full"/>}
       <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">{item.categoryLabel}</span>
     </Link>
     <div className="flex flex-1 flex-col p-5"><span className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays className="size-4"/>{fechaNoticia(item.date,es)}</span>
       <h3 className="mt-3 font-display text-xl leading-tight text-brand-deep sm:text-2xl"><Link to={`/noticias/${encodeURIComponent(item.id)}`}>{item.title}</Link></h3>
-      {item.text&&<p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{item.text}</p>}
+      <p className={`mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground ${item.text?"":"italic"}`}>{item.text||proximamente(es)}</p>
       <Link to={`/noticias/${encodeURIComponent(item.id)}`} className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-primary hover:underline">{es?"Leer más":"Read more"}<ArrowRight className="size-4"/></Link>
     </div>
   </article>;

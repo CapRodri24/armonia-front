@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ImageOff, RefreshCw, Search, X, LayoutGrid, Mountain } from "lucide-react";
+import { ArrowRight, RefreshCw, Search, X, LayoutGrid, Mountain } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
 import { listarProgramasPublicos, imagenProgramaUrl, type ProgramaPublicoResumen } from "@/api/programasPublicosApi";
@@ -17,7 +18,7 @@ function Imagen({ id, alt, className }: { id: string | null | undefined; alt: st
   const [fallo, setFallo] = useState(false);
   const url = imagenProgramaUrl(id);
   useEffect(() => { setFallo(false); }, [url]);
-  if (!url || fallo) return <div aria-label={alt} role="img" className={`${className} grid place-items-center bg-muted text-muted-foreground`}><ImageOff className="size-10 opacity-40" aria-hidden="true" /></div>;
+  if (!url || fallo) return <SinFoto alt={alt} className={className} />;
   return <img src={url} alt={alt} loading="lazy" decoding="async" className={className} onError={() => setFallo(true)} />;
 }
 
@@ -70,7 +71,7 @@ export function Programs() {
     {estado === "listo" && !!visible.length && <><div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3">
       {visible.map(p => <article key={p.id_programa} className="group w-[86%] max-w-[360px] shrink-0 snap-center overflow-hidden rounded-2xl border border-border bg-background transition-all duration-300 hover:border-primary/50 hover:shadow-card sm:w-auto sm:max-w-none">
         <div className="relative aspect-video overflow-hidden"><Imagen id={p.id_imagen_portada} alt={nombre(p)} className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />{descripcion(p) && <div className="absolute inset-0 hidden bg-black/65 opacity-0 transition-opacity group-hover:opacity-100 lg:flex lg:items-end"><p className="line-clamp-4 p-4 text-sm leading-relaxed text-white">{descripcion(p)}</p></div>}</div>
-        <div className="p-5"><p className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground"><span className="size-2.5 rounded-full" style={{backgroundColor: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#2381C4"}} />{paisaje(p)}</p><h3 className="font-display text-xl font-semibold leading-snug text-brand-deep">{nombre(p)}</h3>{descripcion(p) && <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:sr-only">{descripcion(p)}</p>}<Link to={`/programas?programa=${encodeURIComponent(p.id_programa)}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">{es ? "Conocer más" : "Learn more"}<ArrowRight className="size-4" /></Link></div>
+        <div className="p-5"><p className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground"><span className="size-2.5 rounded-full" style={{backgroundColor: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#2381C4"}} />{paisaje(p)}</p><h3 className="font-display text-xl font-semibold leading-snug text-brand-deep">{nombre(p)}</h3>{descripcion(p) ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:sr-only">{descripcion(p)}</p> : <p className="mt-2 text-sm italic text-muted-foreground">{proximamente(es)}</p>}<Link to={`/programas?programa=${encodeURIComponent(p.id_programa)}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">{es ? "Conocer más" : "Learn more"}<ArrowRight className="size-4" /></Link></div>
       </article>)}
     </div>{visible.length > 1 && <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground sm:hidden">{es ? "Desliza para ver más programas" : "Swipe to see more programs"}<ArrowRight className="size-4" /></p>}</>}
   </div></section>;

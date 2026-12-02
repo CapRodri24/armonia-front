@@ -1,6 +1,7 @@
 // Tarjetas de la tienda de souvenirs. Las usa la página pública y la vista previa del admin.
 import { useEffect, useState } from "react";
-import { CalendarClock, Check, ImageOff, Plus, Sparkles, Tag } from "lucide-react";
+import { CalendarClock, Check, Plus, Sparkles, Tag } from "lucide-react";
+import { SinFoto } from "@/components/contenido/SinFoto";
 import { imagenSouvenirUrl, precioBs, precioRegular, type Promocion, type Souvenir } from "@/api/souvenirsApi";
 
 // Muestra de color para los nombres más comunes; si no se reconoce, solo se ve el texto.
@@ -17,7 +18,7 @@ const muestra = (nombre: string) => COLORES[nombre.trim().toLowerCase()] ?? null
 function Foto({ src, alt, className }: { src: string; alt: string; className: string }) {
   const [fallo, setFallo] = useState(false);
   useEffect(() => setFallo(false), [src]);
-  if (!src || fallo) return <div role="img" aria-label={alt} className={`${className} grid place-items-center text-muted-foreground`}><ImageOff className="size-10 opacity-40" aria-hidden="true" /></div>;
+  if (!src || fallo) return <SinFoto alt={alt} className={className} />;
   return <img src={src} alt={alt} loading="lazy" decoding="async" className={className} onError={() => setFallo(true)} />;
 }
 

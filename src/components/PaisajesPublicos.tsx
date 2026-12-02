@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ImageOff, RefreshCw, Search, X, LayoutGrid } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, RefreshCw, Search, X, LayoutGrid } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { EnlaceIncrustado, GrillaVideos, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
+import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
 import { LineaPaisaje, colorPaisaje, textoSobre, varsPaisaje } from "@/components/contenido/LineaPaisaje";
 import { agruparVideos } from "@/lib/enlaces";
 import {
@@ -28,7 +29,7 @@ function Imagen({ id, alt, className }: { id: string | null | undefined; alt: st
   const [fallo, setFallo] = useState(false);
   const url = imagenPaisajeUrl(id);
   useEffect(() => { setFallo(false); }, [url]);
-  if (!url || fallo) return <div aria-label={alt} role="img" className={`${className} grid place-items-center bg-muted text-muted-foreground`}><ImageOff className="size-10 opacity-40" aria-hidden="true" /></div>;
+  if (!url || fallo) return <SinFoto alt={alt} className={className} />;
   return <img src={url} alt={alt} loading="lazy" decoding="async" className={className} onError={() => setFallo(true)} />;
 }
 
@@ -145,7 +146,7 @@ export function ListadoPaisajesPublicos() {
             <div className="p-5 sm:p-6">
               <LineaPaisaje nombre={nombre(item)} color={color} className="mb-2 h-6 w-24 drop-shadow-[0_1px_2px_rgba(0,0,0,.6)]" />
               <h2 className="font-display text-2xl font-bold leading-tight text-white">{nombre(item)}</h2>
-              {descripcion(item) && <p className="mt-2 max-w-md line-clamp-2 text-sm leading-relaxed text-white/95">{descripcion(item)}</p>}
+              <p className="mt-2 max-w-md line-clamp-2 text-sm leading-relaxed text-white/95">{descripcion(item) || proximamente(es)}</p>
               <span style={{ backgroundColor: color, color: textoSobre(color) }} className="mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-opacity group-hover:opacity-90">{es ? "Explorar paisaje" : "Explore landscape"}<ArrowRight className="size-4" /></span>
             </div>
           </Link>;
@@ -175,7 +176,7 @@ function ProgramasAsociados({ programas }: { programas: ProgramaAsociado[] }) {
           </div>
           <div className="p-5">
             <h3 className="font-display text-xl font-semibold leading-snug text-brand-deep">{nombre}</h3>
-            {descripcion && <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:sr-only">{descripcion}</p>}
+            {descripcion ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:sr-only">{descripcion}</p> : <p className="mt-2 text-sm italic text-muted-foreground">{proximamente(es)}</p>}
             {/* El enlace cubre toda la tarjeta (::after), así un clic en cualquier parte abre el programa. */}
             <Link to={`/programas?programa=${encodeURIComponent(programa.id_programa)}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[var(--paisaje-texto)] after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary group-hover:underline">{es ? "Conocer más" : "Learn more"}<ArrowRight className="size-4" /></Link>
           </div>

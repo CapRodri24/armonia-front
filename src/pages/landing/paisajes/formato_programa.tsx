@@ -14,8 +14,8 @@ import {
   ChevronLeft,
   ChevronRight,
   PlayCircle,
-  ImageOff,
 } from "lucide-react";
+import { SinFoto } from "@/components/contenido/SinFoto";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -63,7 +63,7 @@ export type EditorialBlock =
 function EditorialImage({ src, alt, className, draggable, fallbackClassName }: { src: string; alt: string; className: string; draggable?: boolean; fallbackClassName?: string }) {
   const [fallo, setFallo] = useState(false);
   useEffect(() => setFallo(false), [src]);
-  if (!src || fallo) return <div role="img" aria-label={alt} className={`${fallbackClassName ?? className} grid place-items-center bg-muted text-muted-foreground`}><ImageOff className="size-10 opacity-40" /></div>;
+  if (!src || fallo) return <SinFoto alt={alt} className={fallbackClassName ?? className} />;
   return <img src={src} alt={alt} loading="lazy" draggable={draggable} className={className} onError={() => setFallo(true)} />;
 }
 
