@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ImageOff, RefreshCw, Search, X, LayoutGrid, Mountain } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, ImageOff, RefreshCw, Search, X, LayoutGrid } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { SectionHeading } from "@/components/SectionHeading";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { EnlaceIncrustado, GrillaVideos, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
+import { LineaPaisaje, colorPaisaje, textoSobre, varsPaisaje } from "@/components/contenido/LineaPaisaje";
 import { agruparVideos } from "@/lib/enlaces";
 import {
   imagenPaisajeUrl, listarPaisajesPublicos, obtenerPaisajePublico, pdfContenidoUrl,
@@ -122,10 +123,10 @@ export function ListadoPaisajesPublicos() {
       </div>
       <Button type="submit" className="min-h-9 rounded-full sm:shrink-0">{es ? "Buscar" : "Search"}</Button>
     </form>
-    <div role="group" aria-label={es ? "Filtrar paisajes" : "Filter landscapes"} className="mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6">
-      {[{ id: "all", label: es ? "Todo" : "All" }, ...items.map(p => ({ id: p.id_paisaje, label: nombre(p) }))].map(opcion => {
-        const Icon = opcion.id === "all" ? LayoutGrid : Mountain;
-        return <button key={opcion.id} type="button" aria-pressed={filtro === opcion.id} onClick={() => setFiltro(opcion.id)} className={`armonia-subindice flex min-h-14 shrink-0 snap-start items-center gap-2 rounded-2xl border px-3 py-2 text-left text-sm font-semibold leading-tight text-primary transition-colors sm:min-w-0 ${filtro === opcion.id ? "border-primary/60 bg-primary/5" : "border-border bg-background hover:border-primary/60 hover:bg-primary/5"}`}><Icon className="size-4 shrink-0" aria-hidden="true" /><span className="sm:break-words">{opcion.label}</span></button>;
+    <div role="group" aria-label={es ? "Filtrar paisajes" : "Filter landscapes"} className="mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
+      {[{ id: "all", label: es ? "Todo" : "All", color: "" }, ...items.map(p => ({ id: p.id_paisaje, label: nombre(p), color: p.color }))].map(opcion => {
+        const activo = filtro === opcion.id;
+        return <button key={opcion.id} type="button" aria-pressed={activo} onClick={() => setFiltro(opcion.id)} style={opcion.id === "all" ? undefined : { ...varsPaisaje(opcion.color), ...(activo ? { borderColor: colorPaisaje(opcion.color), backgroundColor: `${colorPaisaje(opcion.color)}14` } : {}) }} title={opcion.label} className={`armonia-subindice flex min-h-10 max-w-[320px] shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-[999px] border px-3.5 py-1.5 text-left text-sm font-semibold leading-tight transition-colors ${opcion.id === "all" ? "text-primary" : "text-[var(--paisaje-texto)]"} ${activo ? (opcion.id === "all" ? "border-primary/60 bg-primary/5" : "") : "border-border bg-background hover:bg-muted/60"}`}>{opcion.id === "all" ? <LayoutGrid className="size-4 shrink-0" aria-hidden="true" /> : <LineaPaisaje nombre={opcion.label} color={opcion.color} className="h-3.5 w-7 shrink-0" />}<span className="truncate">{opcion.label}</span></button>;
       })}
     </div>
     {estado === "cargando" && <p role="status" className="mt-10 text-muted-foreground">{es ? "Cargando paisajes…" : "Loading landscapes…"}</p>}
@@ -142,10 +143,10 @@ export function ListadoPaisajesPublicos() {
             <Imagen id={item.id_imagen_portada} alt={nombre(item)} className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105" />
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#071c2b]/95 via-[#071c2b]/35 to-transparent" />
             <div className="p-5 sm:p-6">
-              <span aria-hidden="true" className="mb-2 block size-2.5 rounded-full" style={{ backgroundColor: color }} />
+              <LineaPaisaje nombre={nombre(item)} color={color} className="mb-2 h-6 w-24 drop-shadow-[0_1px_2px_rgba(0,0,0,.6)]" />
               <h2 className="font-display text-2xl font-bold leading-tight text-white">{nombre(item)}</h2>
               {descripcion(item) && <p className="mt-2 max-w-md line-clamp-2 text-sm leading-relaxed text-white/95">{descripcion(item)}</p>}
-              <span style={{ backgroundColor: color }} className="mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white transition-opacity group-hover:opacity-90">{es ? "Explorar paisaje" : "Explore landscape"}<ArrowRight className="size-4" /></span>
+              <span style={{ backgroundColor: color, color: textoSobre(color) }} className="mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-opacity group-hover:opacity-90">{es ? "Explorar paisaje" : "Explore landscape"}<ArrowRight className="size-4" /></span>
             </div>
           </Link>;
         })}
@@ -159,15 +160,15 @@ function ProgramasAsociados({ programas }: { programas: ProgramaAsociado[] }) {
   const { lang } = useI18n();
   const es = lang === "es";
   if (!programas.length) return null;
-  return <section id="programas" className="mt-12 scroll-mt-24 border-t border-border pt-8 sm:mt-16">
-    <h2 className="font-display text-2xl leading-tight text-brand-deep sm:text-3xl">
+  return <section id="programas" className="mt-12 scroll-mt-24 rounded-3xl bg-[var(--paisaje-suave)] p-5 sm:mt-16 sm:p-8">
+    <h2 className="border-l-4 border-[var(--paisaje)] pl-3 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">
       {es ? "Programas de conservación de biodiversidad en Bolivia" : "Biodiversity conservation programs in Bolivia"}
     </h2>
     <div aria-label={es ? "Programas relacionados" : "Related programs"} className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible">
       {programas.map(programa => {
         const nombre = es ? programa.titulo_es : programa.titulo_en;
         const descripcion = textoPlano(es ? programa.descripcion_es : programa.descripcion_en);
-        return <article key={programa.id_programa} className="group relative w-[86%] cursor-pointer max-w-[360px] shrink-0 snap-center overflow-hidden rounded-2xl border border-border bg-background transition-all duration-300 hover:border-primary/50 hover:shadow-card sm:w-auto sm:max-w-none">
+        return <article key={programa.id_programa} className="group relative w-[86%] cursor-pointer max-w-[360px] shrink-0 snap-center overflow-hidden rounded-2xl border border-t-4 border-border border-t-[var(--paisaje)] bg-background transition-all duration-300 hover:border-primary/50 hover:shadow-card sm:w-auto sm:max-w-none">
           <div className="relative aspect-video overflow-hidden">
             <Imagen id={programa.id_imagen_portada} alt={nombre} className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
             {descripcion && <div className="absolute inset-0 hidden bg-black/65 opacity-0 transition-opacity group-hover:opacity-100 lg:flex lg:items-end"><p className="line-clamp-4 p-4 text-sm leading-relaxed text-white">{descripcion}</p></div>}
@@ -176,7 +177,7 @@ function ProgramasAsociados({ programas }: { programas: ProgramaAsociado[] }) {
             <h3 className="font-display text-xl font-semibold leading-snug text-brand-deep">{nombre}</h3>
             {descripcion && <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:sr-only">{descripcion}</p>}
             {/* El enlace cubre toda la tarjeta (::after), así un clic en cualquier parte abre el programa. */}
-            <Link to={`/programas?programa=${encodeURIComponent(programa.id_programa)}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary group-hover:underline">{es ? "Conocer más" : "Learn more"}<ArrowRight className="size-4" /></Link>
+            <Link to={`/programas?programa=${encodeURIComponent(programa.id_programa)}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[var(--paisaje-texto)] after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary group-hover:underline">{es ? "Conocer más" : "Learn more"}<ArrowRight className="size-4" /></Link>
           </div>
         </article>;
       })}
@@ -203,14 +204,18 @@ export function DetallePaisajePublico({ id }: { id: string }) {
     const frame = window.requestAnimationFrame(() => document.getElementById("programas")?.scrollIntoView({ block: "start" }));
     return () => window.cancelAnimationFrame(frame);
   }, [estado, id]);
-  return <article className="min-h-[65vh] bg-background"><div className="container-site py-8 sm:py-16"><div className="mx-auto max-w-4xl">
-    <Link to="/paisajes" className="mb-8 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"><ArrowLeft className="size-4" />{es ? "Volver a paisajes" : "Back to landscapes"}</Link>
+  return <article className="min-h-[65vh] bg-background" style={varsPaisaje(data?.color)}><div className="container-site py-8 sm:py-16"><div className="mx-auto max-w-4xl">
+    <Link to="/paisajes" className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--paisaje-texto)] hover:underline"><ArrowLeft className="size-4" />{es ? "Volver a paisajes" : "Back to landscapes"}</Link>
     {estado === "cargando" && <p role="status" className="text-muted-foreground">{es ? "Cargando paisaje…" : "Loading landscape…"}</p>}
     {estado === "error" && <Mensaje mensaje={es ? "No fue posible mostrar este paisaje. Comprueba tu conexión." : "We couldn't load this landscape. Check your connection."} onRetry={() => setIntento(x => x + 1)} />}
     {estado === "no-encontrado" && <Mensaje mensaje={es ? "Este paisaje no está disponible." : "This landscape is unavailable."} />}
     {estado === "listo" && data && <>
-      <h1 className="mb-8 font-display text-3xl font-semibold leading-tight text-brand-deep sm:text-5xl">{es ? data.titulo_es : data.titulo_en}</h1>
-      {data.bloques.length ? <div className="space-y-7 sm:space-y-9">{agruparVideos(data.bloques, (b) => (b.tipo === "enlace" || b.tipo === "video") ? b.url : null).map((seg) => seg.tipo === "videos" ? <GrillaVideos key={seg.items[0]?.id_bloque} ids={seg.ids} /> : <RenderBloque key={seg.item.id_bloque} bloque={seg.item} />)}</div> : <Mensaje mensaje={es ? "Próximamente compartiremos más información sobre este paisaje." : "More information about this landscape will be available soon."} />}
+      <header className="mb-8 rounded-3xl border-l-[6px] border-[var(--paisaje)] bg-[var(--paisaje-suave)] px-5 py-6 sm:px-8 sm:py-8">
+        <span className="text-xs font-bold uppercase tracking-[.18em] text-[var(--paisaje-texto)]">{es ? "Paisaje" : "Landscape"}</span>
+        <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-brand-deep sm:text-5xl">{es ? data.titulo_es : data.titulo_en}</h1>
+        <LineaPaisaje nombre={data.titulo_es} color={data.color} className="mt-4 h-8 w-36 sm:h-10 sm:w-44" />
+      </header>
+      {data.bloques.length ? <div className="space-y-7 sm:space-y-9 [&>h2]:border-l-4 [&>h2]:border-[var(--paisaje)] [&>h2]:pl-3">{agruparVideos(data.bloques, (b) => (b.tipo === "enlace" || b.tipo === "video") ? b.url : null).map((seg) => seg.tipo === "videos" ? <GrillaVideos key={seg.items[0]?.id_bloque} ids={seg.ids} /> : <RenderBloque key={seg.item.id_bloque} bloque={seg.item} />)}</div> : <Mensaje mensaje={es ? "Próximamente compartiremos más información sobre este paisaje." : "More information about this landscape will be available soon."} />}
       <ProgramasAsociados programas={Array.isArray(data.programas) ? data.programas : []} />
     </>}
   </div></div></article>;

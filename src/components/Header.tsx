@@ -129,7 +129,7 @@ function LangSwitch() {
 }
 
 /** Logo conmemorativo de los 30 años (1996-2026); lleva a las noticias. Del mismo tamaño visual que el logo principal. */
-function AnniversaryBadge({ onClick, className = "h-12 xl:h-[54px]" }: { onClick?: (() => void) | undefined; className?: string }) {
+function AnniversaryBadge({ onClick, className = "h-12 lg:h-[54px]" }: { onClick?: (() => void) | undefined; className?: string }) {
   const { lang } = useI18n();
   return (
     <Link
@@ -379,7 +379,7 @@ export function Header() {
   useEffect(() => { setOpen(false); }, [locationKey]);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1280px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const closeOnDesktop = () => { if (desktop.matches) setOpen(false); };
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
@@ -388,7 +388,7 @@ export function Header() {
   return (
     <>
       {/* Reserva espacio solo en las páginas interiores. */}
-      {!isHome && <div aria-hidden="true" className="h-16 xl:h-20" />}
+      {!isHome && <div aria-hidden="true" className="h-16 lg:h-20" />}
 
       <header
         onClickCapture={(event) => {
@@ -403,16 +403,16 @@ export function Header() {
         {/* El desenfoque vive en una capa separada para no afectar al menú móvil fijo. */}
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 ${solid ? "backdrop-blur-xl" : "bg-linear-to-b from-black/45 to-transparent"}`} />
 
-        <div className={`relative mx-auto flex max-w-[1600px] items-center justify-between gap-1 px-3 sm:gap-4 sm:px-8 transition-[height] duration-400 motion-reduce:transition-none ${scrolled ? "h-16 xl:h-[68px]" : "h-16 xl:h-20"}`}>
+        <div className={`relative mx-auto flex max-w-[1600px] items-center justify-between gap-1 px-3 sm:gap-4 sm:px-8 lg:gap-2 lg:px-4 xl:gap-4 xl:px-8 transition-[height] duration-400 motion-reduce:transition-none ${scrolled ? "h-16 lg:h-[68px]" : "h-16 lg:h-20"}`}>
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-            {!isHome && <Button variant="ghost" size="icon" className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white xl:hidden" aria-label={pick(lang, "Volver atrás", "Go back")} onClick={goBack}><ArrowLeft className="size-5" /></Button>}
-            <Logo light className="h-14 xl:h-16" />
+            {!isHome && <Button variant="ghost" size="icon" className="size-8 shrink-0 text-white hover:bg-white/10 hover:text-white lg:hidden" aria-label={pick(lang, "Volver atrás", "Go back")} onClick={goBack}><ArrowLeft className="size-5" /></Button>}
+            <Logo light className="h-14 lg:h-16" />
           </div>
 
-          <nav aria-label={pick(lang, "Principal", "Main navigation")} className="hidden xl:block">
+          <nav aria-label={pick(lang, "Principal", "Main navigation")} className="hidden lg:block">
             <ul className="flex items-center gap-1">
               <li>
-                <Link to="/" aria-current={isHome ? "page" : undefined} onClick={() => { if (isHome) window.scrollTo({ top: 0, behavior: "auto" }); }} className={`relative inline-flex items-center gap-1.5 rounded-md px-3 py-3 text-sm font-medium transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${isHome ? "text-white" : "text-white/85"}`}>
+                <Link to="/" aria-current={isHome ? "page" : undefined} onClick={() => { if (isHome) window.scrollTo({ top: 0, behavior: "auto" }); }} className={`relative inline-flex items-center gap-1.5 rounded-md px-2 py-3 text-sm font-medium xl:px-3 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${isHome ? "text-white" : "text-white/85"}`}>
                   <Home className="size-4" />
                   {pick(lang, "Inicio", "Home")}
                   {isHome && <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-brand-light" />}
@@ -448,7 +448,7 @@ export function Header() {
                     <Link
                       to={s.to}
                       aria-current={active ? "page" : undefined}
-                      className={`relative inline-flex items-center gap-1.5 rounded-md px-3 py-3 text-sm font-medium transition-colors duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${active ? "text-white" : "text-white/85"}`}
+                      className={`relative inline-flex items-center gap-1.5 rounded-md px-2 py-3 text-sm font-medium xl:px-3 transition-colors duration-300 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${active ? "text-white" : "text-white/85"}`}
                     >
                       {pick(lang, s.es, s.en)}
                       {!!s.children?.length && <ChevronDown className="size-3 opacity-75 transition-transform duration-300 group-hover:rotate-180 group-focus-within:rotate-180" />}
@@ -461,18 +461,18 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-4">
-            <Link to="/" aria-label={pick(lang, "Inicio", "Home")} aria-current={isHome ? "page" : undefined} onClick={() => { if (isHome) window.scrollTo({ top: 0, behavior: "auto" }); }} className="grid size-8 shrink-0 place-items-center rounded-md text-white hover:bg-white/10 xl:hidden"><Home className="size-5" /></Link>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-4 lg:gap-2 xl:gap-4">
+            <Link to="/" aria-label={pick(lang, "Inicio", "Home")} aria-current={isHome ? "page" : undefined} onClick={() => { if (isHome) window.scrollTo({ top: 0, behavior: "auto" }); }} className="grid size-8 shrink-0 place-items-center rounded-md text-white hover:bg-white/10 lg:hidden"><Home className="size-5" /></Link>
             <div className="hidden sm:block"><LangSwitch /></div>
             <AnniversaryBadge />
-            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white xl:hidden" aria-label={t("nav.menu")} aria-expanded={open} onClick={() => setOpen(true)}>
+            <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white lg:hidden" aria-label={t("nav.menu")} aria-expanded={open} onClick={() => setOpen(true)}>
               <Menu />
             </Button>
           </div>
         </div>
 
         {open && (
-          <div className="fixed inset-0 z-[100] flex h-dvh flex-col bg-background text-foreground xl:hidden">
+          <div className="fixed inset-0 z-[100] flex h-dvh flex-col bg-background text-foreground lg:hidden">
             <div className="flex h-16 shrink-0 items-center justify-between gap-2 bg-brand-deep px-4 text-white">
               <Logo light />
               <div className="flex items-center gap-2">

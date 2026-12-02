@@ -1,5 +1,6 @@
 /**
- * Paraba barba azul (Ara glaucogularis), ave emblema de Armonía, que llega volando,
+ * Paraba azul y amarilla, ilustrada como el ave emblema de Armonía: frente verde, cara blanca
+ * con líneas, pico gris oscuro, pecho amarillo y alas y cola azules. Llega volando,
  * se posa sobre el botón "Donar", mira alrededor, parpadea, salta y se vuelve a ir.
  * Un ciclo dura 14 s. Con "reducir movimiento" activado queda posada y quieta.
  */
@@ -16,12 +17,12 @@ const estilos = `
   .dp-body   { animation: dp-body ${CICLO} ease-in-out infinite; transform-origin: 62px 100px; }
   .dp-flight { animation: dp-flight-show ${CICLO} steps(1, end) infinite; }
   .dp-folded, .dp-feet { animation: dp-folded-show ${CICLO} steps(1, end) infinite; }
-  .dp-flap   { animation: dp-flap .34s ease-in-out infinite; transform-origin: 58px 57px; }
+  .dp-flap   { animation: dp-flap .34s ease-in-out infinite; transform-origin: 60px 52px; }
   .dp-flap-far { animation-delay: -.06s; }
-  .dp-ruffle { animation: dp-ruffle ${CICLO} ease-in-out infinite; transform-origin: 50px 50px; }
-  .dp-tail   { animation: dp-tail ${CICLO} ease-in-out infinite; transform-origin: 54px 76px; }
-  .dp-head   { animation: dp-head ${CICLO} ease-in-out infinite; transform-origin: 76px 44px; }
-  .dp-blink  { animation: dp-blink ${CICLO} linear infinite; transform-origin: 87px 30px; }
+  .dp-ruffle { animation: dp-ruffle ${CICLO} ease-in-out infinite; transform-origin: 62px 48px; }
+  .dp-tail   { animation: dp-tail ${CICLO} ease-in-out infinite; transform-origin: 60px 88px; }
+  .dp-head   { animation: dp-head ${CICLO} ease-in-out infinite; transform-origin: 70px 44px; }
+  .dp-blink  { animation: dp-blink ${CICLO} linear infinite; transform-origin: 82px 27px; }
   .dp-heart  { animation: dp-heart ${CICLO} ease-out infinite; }
   .dp-heart:nth-child(2) { animation-delay: .35s; }
   .dp-heart:nth-child(3) { animation-delay: .7s; }
@@ -98,14 +99,14 @@ function AlaAbierta({ lejana = false }: { lejana?: boolean }) {
     <g className="dp-flight" transform={lejana ? "translate(5 -3)" : undefined}>
       <g className={`dp-flap ${lejana ? "dp-flap-far" : ""}`}>
         <path
-          d="M58 56 C50 36 34 20 10 16 C18 24 22 28 24 33 C16 33 10 37 6 43 C13 43 19 45 23 47 C18 50 14 54 12 58 C30 61 46 62 60 62 Z"
-          fill={lejana ? "#0c3a7a" : "url(#dp-wing)"}
+          d="M60 50 C52 32 36 18 10 14 C18 22 22 26 24 31 C16 31 10 35 6 41 C13 41 19 43 23 45 C18 48 14 52 12 56 C30 59 46 60 62 58 Z"
+          fill={lejana ? "#0b3a85" : "url(#dp-wing)"}
         />
         {!lejana && (
           <g fill="none" stroke="#0b3d91" strokeWidth="1" strokeLinecap="round" opacity=".7">
-            <path d="M52 50 C40 40 28 32 14 24" />
-            <path d="M50 55 C38 50 26 46 12 44" />
-            <path d="M50 59 C38 58 26 58 16 57" />
+            <path d="M54 46 C42 36 30 28 14 22" />
+            <path d="M52 51 C40 46 28 42 12 42" />
+            <path d="M52 56 C40 55 28 55 16 55" />
           </g>
         )}
       </g>
@@ -124,20 +125,25 @@ export function DonationParrot() {
       >
         <defs>
           <linearGradient id="dp-back" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#38b6e8" />
-            <stop offset="1" stopColor="#1565c0" />
+            <stop offset="0" stopColor="#2b9be0" />
+            <stop offset="1" stopColor="#0f5fb8" />
           </linearGradient>
           <linearGradient id="dp-belly" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffd84d" />
-            <stop offset="1" stopColor="#f59e0b" />
+            <stop offset="0" stopColor="#ffd23c" />
+            <stop offset=".6" stopColor="#ffc21a" />
+            <stop offset="1" stopColor="#f2a90a" />
           </linearGradient>
-          <linearGradient id="dp-wing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#2196f3" />
-            <stop offset="1" stopColor="#0d47a1" />
+          <linearGradient id="dp-wing" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#2a9de4" />
+            <stop offset="1" stopColor="#0b4fa8" />
           </linearGradient>
-          <linearGradient id="dp-tail" x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1e88e5" />
-            <stop offset="1" stopColor="#0a347f" />
+          <linearGradient id="dp-tail" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1b7fd6" />
+            <stop offset="1" stopColor="#0a3f93" />
+          </linearGradient>
+          <linearGradient id="dp-cabeza" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#2fb2e8" />
+            <stop offset="1" stopColor="#1580cf" />
           </linearGradient>
         </defs>
 
@@ -145,58 +151,68 @@ export function DonationParrot() {
           <g className="dp-body">
             <AlaAbierta lejana />
 
-            {/* Cola larga */}
+            {/* Cola larga y estrecha: azul por encima y amarilla por debajo */}
             <g className="dp-tail">
-              <path d="M50 70 C40 84 28 98 12 108 C30 105 45 96 58 80 Z" fill="url(#dp-tail)" />
-              <path d="M55 74 C47 88 37 100 26 108 C39 104 51 94 61 80 Z" fill="#1e88e5" />
+              <path d="M58 84 C54 94 50 103 47 111 C52 108 57 102 63 92 Z" fill="#f5b70f" />
+              <path d="M56 82 C50 94 44 104 39 112 C46 107 54 99 62 88 Z" fill="url(#dp-tail)" />
             </g>
 
-            {/* Cuerpo: dorso azul y pecho amarillo dorado */}
-            <path d="M46 52 C50 38 66 32 78 40 C88 48 88 70 78 84 C70 94 56 94 50 86 C44 78 42 64 46 52 Z" fill="url(#dp-back)" />
-            <path d="M75 43 C88 52 88 72 78 84 C72 92 62 93 56 89 C70 82 79 66 75 43 Z" fill="url(#dp-belly)" />
+            {/* Cuerpo erguido: dorso azul y pecho amarillo amplio */}
+            <path d="M64 40 C55 46 52 60 54 74 C55 84 59 92 65 96 L73 96 C81 90 85 78 84 64 C83 52 78 42 70 39 Z" fill="url(#dp-back)" />
+            <path d="M70 41 C80 45 86 57 85 70 C84 82 78 92 70 96 C66 86 65 70 66 56 C66 49 67 44 70 41 Z" fill="url(#dp-belly)" />
+            <g fill="none" stroke="#e39a06" strokeWidth=".8" strokeLinecap="round" opacity=".55">
+              <path d="M72 58 C75 60 78 60 81 58" />
+              <path d="M71 66 C74 68 78 68 82 66" />
+              <path d="M71 74 C74 76 77 76 81 74" />
+            </g>
 
-            {/* Ala plegada */}
+            {/* Ala plegada: larga, cubre el costado y baja hasta la cola */}
             <g className="dp-folded">
               <g className="dp-ruffle">
-                <path d="M48 50 C58 46 68 50 70 60 C72 72 64 84 54 92 L43 101 C41 88 40 72 44 60 C45 55 46 52 48 50 Z" fill="url(#dp-wing)" />
-                <g fill="none" stroke="#0b3d91" strokeWidth="1" strokeLinecap="round" opacity=".75">
-                  <path d="M50 62 C56 70 58 80 52 92" />
-                  <path d="M56 57 C62 66 64 76 60 86" />
-                  <path d="M62 55 C66 62 67 70 65 78" />
+                <path d="M64 44 C56 44 51 54 51 68 C51 82 53 94 52 104 C60 96 67 86 69 72 C71 60 70 48 64 44 Z" fill="url(#dp-wing)" />
+                <g fill="none" stroke="#0a3d8a" strokeWidth=".9" strokeLinecap="round" opacity=".75">
+                  <path d="M56 56 C60 58 64 58 67 56" />
+                  <path d="M55 64 C59 66 64 66 68 64" />
+                  <path d="M54 73 C58 75 63 75 67 73" />
+                  <path d="M54 82 C57 84 61 84 64 82" />
+                  <path d="M54 91 C56 93 58 93 60 91" />
                 </g>
+                <path d="M59 47 C55 52 54 60 54 68" fill="none" stroke="#7fd0f5" strokeWidth="1" strokeLinecap="round" opacity=".6" />
               </g>
             </g>
 
             <AlaAbierta />
 
-            {/* Cabeza */}
+            {/* Cabeza: frente verde, nuca turquesa, cara blanca con líneas y garganta azul */}
             <g className="dp-head">
-              <circle cx="80" cy="34" r="15" fill="#2aa7e0" />
-              {/* Cara clara con líneas finas */}
-              <path d="M82 25 C90 23 96 29 95 37 C92 42 86 42 82 38 C80 34 80 29 82 25 Z" fill="#eef3f6" />
-              <g stroke="#5f7f9f" strokeWidth=".8" strokeLinecap="round">
-                <path d="M84 33 L91 33" />
-                <path d="M84 36 L90 36.5" />
+              <path d="M60 34 C59 22 67 14 77 14 C86 14 92 20 92 28 C92 36 86 43 77 44 C68 45 61 41 60 34 Z" fill="url(#dp-cabeza)" />
+              <path d="M64 21 C68 15 76 13 83 15 C88 17 91 21 92 25 C86 21 79 20 72 21 C69 22 66 22 64 21 Z" fill="#3ca34a" />
+              <path d="M67 18 C72 16 78 15 84 17" fill="none" stroke="#78c26a" strokeWidth="1" strokeLinecap="round" opacity=".8" />
+              <path d="M76 23 C82 20 89 22 91 28 C92 33 89 37 84 38 C79 38 75 35 74 30 C73 27 74 24 76 23 Z" fill="#f6f8fa" />
+              <g stroke="#2d3b4a" strokeWidth=".75" strokeLinecap="round" fill="none">
+                <path d="M77 31 C80 31 83 31.5 86 32.5" />
+                <path d="M77.5 34 C80 34.2 82.5 34.8 85 35.8" />
+                <path d="M78 28.2 C79 28.1 80 28.2 80.6 28.4" />
               </g>
               {/* Ojo con iris amarillo */}
-              <circle cx="87" cy="30" r="2.6" fill="#f5c518" />
-              <circle cx="87.3" cy="30" r="1.5" fill="#111" />
-              <circle cx="87.9" cy="29.3" r=".55" fill="#fff" />
-              <ellipse className="dp-blink" cx="87" cy="30" rx="3.1" ry="3.1" fill="#eef3f6" />
-              {/* "Barba" azul bajo el pico */}
-              <path d="M80 42 C84 49 92 50 96 44 C92 46 86 45 82 40 Z" fill="#1d4ed8" />
-              {/* Pico negro curvo */}
-              <path d="M93 27 C101 25 108 31 106 42 C104 46 101 47 99 46 C101 41 99 36 94 36 Z" fill="#1a1a1a" />
-              <path d="M94 36 C99 37 101 41 99 46 C96 46 93 42 94 36 Z" fill="#3a3a3a" />
-              <path d="M96 28.5 C100 28.5 103 31 104 34" fill="none" stroke="#4b4b4b" strokeWidth=".8" strokeLinecap="round" />
+              <circle cx="82" cy="27" r="2.7" fill="#f6c21c" />
+              <circle cx="82.3" cy="27" r="1.55" fill="#111" />
+              <circle cx="82.9" cy="26.3" r=".55" fill="#fff" />
+              <ellipse className="dp-blink" cx="82" cy="27" rx="3.2" ry="3.2" fill="#f6f8fa" />
+              {/* Garganta azul bajo el pico */}
+              <path d="M76 40 C80 46 88 47 92 41 C88 42 82 41 78 37 Z" fill="#1659b8" />
+              {/* Pico grande gris oscuro y curvo */}
+              <path d="M88 24 C97 21 105 27 104 38 C103 43 100 45 97 44 C99 38 97 33 91 33 Z" fill="#3b4048" />
+              <path d="M91 33 C96 34 99 38 97 44 C93 44 89 39 91 33 Z" fill="#23272e" />
+              <path d="M91 26 C96 25 100 28 102 32" fill="none" stroke="#6b717a" strokeWidth=".9" strokeLinecap="round" />
             </g>
 
-            {/* Patas aferradas al botón */}
-            <g className="dp-feet" stroke="#6b7280" strokeWidth="2.6" strokeLinecap="round" fill="none">
-              <path d="M60 89 L60 98" />
-              <path d="M69 88 L69 98" />
-              <path d="M55 99 L64 99" />
-              <path d="M64 99 L73 99" />
+            {/* Patas grises aferradas al botón */}
+            <g className="dp-feet" stroke="#8a919b" strokeWidth="2.8" strokeLinecap="round" fill="none">
+              <path d="M63 92 L62 99" />
+              <path d="M71 92 L72 99" />
+              <path d="M57 100 C59 98 64 98 66 100" />
+              <path d="M67 100 C69 98 74 98 77 100" />
             </g>
           </g>
         </g>

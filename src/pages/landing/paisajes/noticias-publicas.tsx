@@ -4,7 +4,7 @@ import { ArrowRight, CalendarDays, ImageOff } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { imagenNoticiaUrl, listarNoticiasPublicas, type NoticiaPublicaResumen } from "@/api/noticiasPublicasApi";
 
-export type NewsItem = { id: string; category: string; categoryLabel: string; title: string; text: string; date: string; image: string; programId: string | null; red: string | null; redUrl: string | null };
+export type NewsItem = { id: string; category: string; categoryLabel: string; title: string; text: string; date: string; image: string; programId: string | null; programName: string; red: string | null; redUrl: string | null };
 export function fechaNoticia(fecha: string, es: boolean) {
   // El servidor entrega la fecha civil de Bolivia, sin convertirla a UTC.
   const [y,m,d] = fecha.slice(0,10).split("-");
@@ -22,7 +22,7 @@ export function useNoticiasPublicas() {
     listarNoticiasPublicas(controller.signal).then(rows=>{if(!controller.signal.aborted){setData(rows);setEstado("listo");}}).catch(()=>{if(!controller.signal.aborted)setEstado("error");});
     return ()=>controller.abort();
   },[intento]);
-  const items: NewsItem[] = data.map(n=>({id:n.id_noticia,category:n.id_categoria_noticia,categoryLabel:es?n.categoria_es:n.categoria_en,title:es?n.titulo_es:n.titulo_en,text:textoPlano((es?n.descripcion_es:n.descripcion_en)||""),date:n.fecha_publicacion,image:imagenNoticiaUrl(n.id_imagen_portada),programId:n.id_programa,red:n.red_social??null,redUrl:n.red_url??null}));
+  const items: NewsItem[] = data.map(n=>({id:n.id_noticia,category:n.id_categoria_noticia,categoryLabel:es?n.categoria_es:n.categoria_en,title:es?n.titulo_es:n.titulo_en,text:textoPlano((es?n.descripcion_es:n.descripcion_en)||""),date:n.fecha_publicacion,image:imagenNoticiaUrl(n.id_imagen_portada),programId:n.id_programa,programName:(es?n.programa_titulo_es:n.programa_titulo_en)||n.programa_titulo_es||"",red:n.red_social??null,redUrl:n.red_url??null}));
   return {items,estado,reintentar:()=>setIntento(n=>n+1)};
 }
 export function useNewsItems() { return useNoticiasPublicas().items; }
@@ -46,7 +46,7 @@ export function RelatedNews({programId}:{programId:string}) {
   const {lang}=useI18n();const es=lang==="es";const {items,estado,reintentar}=useNoticiasPublicas();
   const related=items.filter(n=>n.programId===programId);
   if(estado==="cargando" || (estado==="listo"&&!related.length)) return null;
-  return <section className="mt-12 border-t border-border pt-8" id="noticias-relacionadas"><h2 className="font-display text-2xl text-brand-deep sm:text-3xl">{es?"Noticias relacionadas":"Related news"}</h2>
+  return <section className="mt-12 border-t border-border pt-8" id="noticias-relacionadas"><div className="flex flex-wrap items-end justify-between gap-3"><h2 className="font-display text-2xl text-brand-deep sm:text-3xl">{es?"Noticias relacionadas":"Related news"}</h2>{related.length>0&&<Link to={`/noticias?programa=${encodeURIComponent(programId)}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">{es?"Ver todas las noticias del programa":"See all news from this program"}<ArrowRight className="size-4"/></Link>}</div>
     {estado==="error"?<div className="mt-4 rounded-xl bg-muted p-4 text-sm text-muted-foreground" role="status">{es?"No se pudieron cargar las noticias relacionadas.":"Related news could not be loaded."} <button type="button" onClick={reintentar} className="font-semibold text-primary underline">{es?"Reintentar":"Try again"}</button></div>:<div className="mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:overflow-visible">{related.map(item=><div key={item.id} className="w-[86%] shrink-0 snap-center sm:w-auto"><NewsCard item={item}/></div>)}</div>}
   </section>;
 }

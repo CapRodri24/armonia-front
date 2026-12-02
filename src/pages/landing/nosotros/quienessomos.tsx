@@ -114,7 +114,7 @@ export default function QuienesSomos() {
   ];
 
   const paragraph =
-    "text-[16px] leading-[1.8] text-muted-foreground sm:text-[20px] sm:leading-[1.85]";
+    "text-[16px] leading-[1.75] text-muted-foreground lg:text-[17px]";
 
   const carousel =
     "flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-5 sm:grid sm:overflow-visible";
@@ -129,19 +129,19 @@ export default function QuienesSomos() {
       id="quienes-somos"
       className="section scroll-mt-24 overflow-hidden"
     >
-      <div className="container-site space-y-10 sm:space-y-16">
-        <div className="grid items-center gap-7 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-          <div className="space-y-5">
+      <div className="container-site space-y-9 sm:space-y-12">
+        <div className="grid items-center gap-7 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
+          <div className="space-y-4">
             <span className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.17em] text-primary sm:text-sm">
               <span className="h-0.5 w-8 shrink-0 bg-primary" />
               {es ? "Identidad institucional" : "Institutional identity"}
             </span>
 
-            <h2 className="font-display text-3xl font-black leading-tight text-brand-deep sm:text-5xl">
+            <h2 className="font-display text-3xl font-black leading-tight text-brand-deep sm:text-4xl">
               {es ? "Acerca de nosotros" : "About us"}
             </h2>
 
-            <p className="text-[18px] font-semibold leading-relaxed text-brand-deep sm:text-[24px]">
+            <p className="text-[17px] font-semibold leading-relaxed text-brand-deep lg:text-[19px]">
               {es
                 ? "Fundada en 1996, la Asociación Armonía se convirtió rápidamente en la organización de conservación más efectiva de Bolivia, trabajando con las comunidades locales para proteger áreas naturales y la vida silvestre del país."
                 : "Founded in 1996, Asociación Armonía quickly became Bolivia's most effective conservation organization, working with local communities to protect the country's natural areas and wildlife."}
@@ -166,7 +166,7 @@ export default function QuienesSomos() {
             </p>
           </div>
 
-          <figure className="group overflow-hidden rounded-3xl border border-border bg-card shadow-card">
+          <figure className="group mx-auto w-full max-w-[460px] overflow-hidden rounded-3xl border border-border bg-card shadow-card">
             <a
               href={macaw}
               target="_blank"
@@ -178,7 +178,7 @@ export default function QuienesSomos() {
                 alt={es ? "Paraba Frente Roja" : "Red-fronted Macaw"}
                 width={400}
                 height={296}
-                className="h-auto w-full object-contain transition-transform duration-700 motion-safe:group-hover:scale-[1.03]"
+                className="max-h-[300px] w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.03]"
               />
             </a>
 
@@ -202,30 +202,30 @@ export default function QuienesSomos() {
           ].map((stat, i) => (
             <div
               key={stat.number}
-              className={`p-4 text-center sm:p-9 ${i === 1 ? "border-l border-white/25" : ""
+              className={`p-4 text-center sm:p-6 ${i === 1 ? "border-l border-white/25" : ""
                 }`}
             >
-              <span className="block font-display text-3xl font-black sm:text-6xl">
+              <span className="block font-display text-3xl font-black sm:text-5xl">
                 {stat.number}
               </span>
-              <span className="mt-2 block text-xs font-medium leading-snug sm:text-lg">
+              <span className="mt-1 block text-xs font-medium leading-snug sm:text-base">
                 {stat.label}
               </span>
             </div>
           ))}
         </div>
 
-        <article className="rounded-3xl border border-primary/15 bg-primary/5 p-6 sm:p-10">
+        <article className="rounded-3xl border border-primary/15 bg-primary/5 p-6 sm:p-8">
           <Compass
             className="size-9 text-primary sm:size-10"
             aria-hidden="true"
           />
 
-          <h3 className="mt-4 font-display text-2xl font-bold text-brand-deep sm:text-4xl">
+          <h3 className="mt-3 font-display text-2xl font-bold text-brand-deep sm:text-3xl">
             {es ? "Nuestra misión" : "Our mission"}
           </h3>
 
-          <p className="mt-4 max-w-4xl text-lg leading-relaxed text-brand-deep sm:text-2xl">
+          <p className="mt-3 max-w-4xl text-lg leading-relaxed text-brand-deep sm:text-xl">
             {es
               ? "Conservar las aves de Bolivia y sus hábitats mediante el fortalecimiento organizacional de comunidades locales."
               : "To conserve Bolivia's birds and their habitats by strengthening the organizational capacity of local communities."}
@@ -233,7 +233,7 @@ export default function QuienesSomos() {
         </article>
 
         <div>
-          <h3 className="font-display text-2xl font-bold text-brand-deep sm:text-4xl">
+          <h3 className="font-display text-2xl font-bold text-brand-deep sm:text-3xl">
             {es ? "Nuestro compromiso" : "Our commitment"}
           </h3>
 
@@ -245,10 +245,10 @@ export default function QuienesSomos() {
             {commitments.map(({ icon: Icon, color, title, text }) => (
               <article
                 key={title}
-                className="w-[82%] max-w-[320px] shrink-0 snap-center rounded-3xl border border-border bg-card p-6 shadow-card transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-primary/40 sm:w-auto sm:max-w-none"
+                className="w-[82%] max-w-[320px] shrink-0 snap-center rounded-3xl border border-border bg-card p-5 shadow-card transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-primary/40 sm:w-auto sm:max-w-none"
               >
                 <span
-                  className="grid size-14 place-items-center rounded-2xl"
+                  className="grid size-12 place-items-center rounded-2xl"
                   style={{
                     color,
                     backgroundColor: `${color}15`,
@@ -257,11 +257,11 @@ export default function QuienesSomos() {
                   <Icon className="size-7" aria-hidden="true" />
                 </span>
 
-                <h4 className="mt-5 font-display text-xl font-bold text-brand-deep">
+                <h4 className="mt-4 font-display text-lg font-bold text-brand-deep">
                   {title}
                 </h4>
 
-                <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                   {text}
                 </p>
               </article>
@@ -274,8 +274,8 @@ export default function QuienesSomos() {
           </p>
         </div>
 
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:gap-12">
-          <figure className="group mx-auto w-full max-w-[420px] overflow-hidden rounded-3xl border border-border bg-card shadow-card">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.5fr)_minmax(0,1.5fr)] lg:gap-10">
+          <figure className="group mx-auto w-full max-w-[340px] lg:sticky lg:top-24 overflow-hidden rounded-3xl border border-border bg-card shadow-card">
             <a
               href={education}
               target="_blank"
@@ -303,8 +303,8 @@ export default function QuienesSomos() {
             </figcaption>
           </figure>
 
-          <div className="space-y-5">
-            <h3 className="font-display text-2xl font-bold text-brand-deep sm:text-4xl">
+          <div className="space-y-4">
+            <h3 className="font-display text-2xl font-bold text-brand-deep sm:text-3xl">
               {es ? "Nuestra historia" : "Our history"}
             </h3>
 
@@ -314,7 +314,7 @@ export default function QuienesSomos() {
               </p>
             ))}
 
-            <h3 className="pt-3 font-display text-2xl font-bold text-brand-deep sm:text-3xl">
+            <h3 className="pt-2 font-display text-2xl font-bold text-brand-deep sm:text-[26px]">
               {es
                 ? "Conservación y desarrollo sostenible"
                 : "Conservation and sustainable development"}
@@ -329,7 +329,7 @@ export default function QuienesSomos() {
         </div>
 
         <div className="space-y-5">
-          <h3 className="font-display text-2xl font-bold text-brand-deep sm:text-4xl">
+          <h3 className="font-display text-2xl font-bold text-brand-deep sm:text-3xl">
             {es ? "Alianzas estratégicas" : "Strategic partnerships"}
           </h3>
 
@@ -350,13 +350,13 @@ export default function QuienesSomos() {
                 href={partner.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex w-[72%] max-w-[270px] shrink-0 snap-center flex-col items-center justify-between gap-4 rounded-3xl border border-border bg-white p-5 text-center shadow-card transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-auto sm:max-w-none"
+                className="group relative flex w-[72%] max-w-[270px] shrink-0 snap-center flex-col items-center justify-between gap-3 rounded-3xl border border-border bg-white p-4 text-center shadow-card transition-all duration-300 motion-safe:hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-auto sm:max-w-none"
               >
                 <span className="absolute right-3 top-3 text-primary">
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </span>
 
-                <div className="flex h-28 w-full items-center justify-center">
+                <div className="flex h-20 w-full items-center justify-center">
                   {partner.logo ? (
                     <img
                       src={partner.logo}
@@ -375,7 +375,7 @@ export default function QuienesSomos() {
                   )}
                 </div>
 
-                <span className="text-base font-semibold leading-snug text-brand-deep">
+                <span className="text-sm font-semibold leading-snug text-brand-deep">
                   {partner.name}
                 </span>
               </a>
@@ -388,12 +388,12 @@ export default function QuienesSomos() {
           </p>
         </div>
 
-        <article className="rounded-3xl bg-brand-deep p-6 text-white sm:p-10">
-          <h3 className="font-display text-2xl font-bold sm:text-4xl">
+        <article className="rounded-3xl bg-brand-deep p-6 text-white sm:p-8">
+          <h3 className="font-display text-2xl font-bold sm:text-3xl">
             {es ? "Gracias por su apoyo" : "Thank you for your support"}
           </h3>
 
-          <p className="mt-4 max-w-4xl text-base leading-relaxed text-white/90 sm:text-[20px]">
+          <p className="mt-3 max-w-4xl text-base leading-relaxed text-white/90 sm:text-[17px]">
             {es
               ? "Agradecemos a nuestros socios internacionales y donantes individuales por los logros de conservación en Bolivia. Sin su generosa financiación, no podremos salvar a las especies amenazadas ni apoyar a nuestro pueblo. Gracias."
               : "We thank our international partners and individual donors for conservation achievements in Bolivia. Without your generous funding, we cannot save threatened species or support our people. Thank you."}
