@@ -93,7 +93,9 @@ function fechaCorta(iso: string, es: boolean) {
   return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1).toLocaleDateString(es ? "es-BO" : "en-GB", { day: "numeric", month: "long" });
 }
 
-export function TarjetaPromocion({ promo, productos, es, imagenSrc, onAgregar }: {
+export function TarjetaPromocion({ promo, productos, es, imagenSrc, onAgregar, compacta = false }: {
+  /** Versión vertical y pequeña para el carrusel de la tienda. */
+  compacta?: boolean;
   promo: Promocion;
   productos: Souvenir[];
   es: boolean;
@@ -116,6 +118,30 @@ export function TarjetaPromocion({ promo, productos, es, imagenSrc, onAgregar }:
     setAgregado(true);
     window.setTimeout(() => setAgregado(false), 1400);
   }
+  if (compacta) return <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-background to-sky-50 shadow-card">
+    <div className="relative">
+      {imagen ? <Foto src={imagen} alt={titulo} className="aspect-[3/2] w-full bg-white object-contain" /> : <div className="aspect-[3/2] w-full bg-white" />}
+      <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-950 shadow-sm"><Sparkles className="size-3" aria-hidden="true" />{es ? "Promoción" : "Offer"}</span>
+      {ahorro > 0 && <span className="absolute right-2.5 top-2.5 rounded-full bg-green-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">−{Math.round((ahorro / regular) * 100)}%</span>}
+    </div>
+    <div className="flex flex-1 flex-col p-4">
+      <h3 className="line-clamp-3 font-display text-lg leading-snug text-brand-deep" title={titulo}>{titulo || (es ? "Título de la promoción" : "Offer title")}</h3>
+      {incluidos.length > 1 && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{es ? "Incluye: " : "Includes: "}{incluidos.map(({ item, producto }) => `${item.cantidad > 1 ? `${item.cantidad} × ` : ""}${(es ? producto.nombre_es : producto.nombre_en) || producto.nombre_es}`).join(", ")}</p>}
+      {descripcion && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{descripcion}</p>}
+      {promo.fecha_fin && <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground"><CalendarClock className="size-3.5" aria-hidden="true" />{es ? `Hasta el ${fechaCorta(promo.fecha_fin, es)}` : `Until ${fechaCorta(promo.fecha_fin, es)}`}</p>}
+      <div className="mt-auto pt-3">
+        {precio !== null && <div className="flex flex-wrap items-baseline gap-x-2">
+          {ahorro > 0 && <span className="text-sm text-muted-foreground line-through">{precioBs(regular)}</span>}
+          <span className="font-display text-2xl font-bold text-brand-deep">{precioBs(precio)}</span>
+        </div>}
+        {onAgregar && precio !== null && <button type="button" onClick={agregar}
+          className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:brightness-105">
+          {agregado ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+          {agregado ? (es ? "Añadida" : "Added") : (es ? "Añadir al carrito" : "Add to cart")}
+        </button>}
+      </div>
+    </div>
+  </article>;
   return <article className="relative h-full overflow-hidden rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-background to-sky-50 shadow-card">
     <div className={`grid ${imagen ? "md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : ""}`}>
       {imagen && <Foto src={imagen} alt={titulo} className="max-h-56 w-full bg-white object-contain sm:max-h-[420px] md:h-full" />}

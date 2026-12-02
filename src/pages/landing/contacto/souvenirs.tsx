@@ -3,6 +3,7 @@ import { Loader2, MessageCircle, Minus, Plus, RefreshCw, ShoppingBag, ShoppingCa
 import { useI18n } from "@/i18n/I18nProvider";
 import { WHATSAPP_ARMONIA } from "@/config/redesSociales";
 import { obtenerCatalogoSouvenirs, precioBs, precioRegular, type CatalogoSouvenirs } from "@/api/souvenirsApi";
+import { CarruselPromociones } from "@/components/souvenirs/CarruselPromociones";
 import { TarjetaProducto, TarjetaPromocion, type SeleccionProducto } from "@/components/souvenirs/Tarjetas";
 import { ContactPage } from "./comun";
 import { CarruselMovil } from "@/components/CarruselMovil";
@@ -61,8 +62,8 @@ export default function Souvenirs() {
       <div className="min-w-0 space-y-10">
         {promociones.length > 0 && <section aria-labelledby="titulo-promociones" className="space-y-5">
           <h2 id="titulo-promociones" className="flex items-center gap-2 font-display text-2xl text-brand-deep sm:text-3xl"><Sparkles className="size-6 text-amber-500" aria-hidden="true" />{es ? "Promociones" : "Special offers"}</h2>
-          <CarruselMovil nombre={es ? "Promociones" : "Special offers"} gridEscritorio="gap-5" lleno>
-          {promociones.map((promo) => <TarjetaPromocion key={promo.id_promocion} promo={promo} productos={productos} es={es}
+          <CarruselPromociones nombre={es ? "Promociones" : "Special offers"} es={es}>
+          {promociones.map((promo) => <TarjetaPromocion compacta key={promo.id_promocion} promo={promo} productos={productos} es={es}
             onAgregar={() => {
               const regular = precioRegular(promo, productos);
               const precio = promo.precio ?? regular;
@@ -76,7 +77,7 @@ export default function Souvenirs() {
                 precio,
               });
             }} />)}
-          </CarruselMovil>
+          </CarruselPromociones>
         </section>}
         {productos.length > 0 && <section aria-labelledby="titulo-productos" className="space-y-5">
           <h2 id="titulo-productos" className="font-display text-2xl text-brand-deep sm:text-3xl">{es ? "Productos" : "Products"}</h2>
