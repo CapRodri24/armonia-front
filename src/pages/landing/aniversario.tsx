@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, FileText, Heart, Users, Coins, BookMarked } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { ProximosTreinta } from "@/components/ProximosTreinta";
+import { CartaDirector } from "@/components/CartaDirector";
 import { CRONICA_RUTA } from "@/content/rutasContenido";
 
 // Imágenes copiadas del sitio de Armonía a public/images/aniversario.
@@ -111,6 +112,8 @@ export default function Aniversario() {
         </div>
       </div>
     </section>
+
+    <CartaDirector es={lang !== "en"} />
 
     {/* Donar */}
     <section className="bg-secondary/60 py-14 sm:py-20">

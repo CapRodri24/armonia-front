@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { SectionShortcut } from "@/components/SectionView";
 import { Noticias } from "./noticias";
+import { ProximosTreinta } from "@/components/ProximosTreinta";
 import { listarPaisajesPublicos, type PaisajePublicoResumen } from "@/api/paisajesPublicosApi";
 
 const SLIDE_DURATION = 7500;
@@ -395,6 +396,7 @@ function IntroHome() {
 }
 
 export default function Home() {
+  const { lang } = useI18n();
   const [showPreloader, setShowPreloader] = useState(() => !hasShownPreloader);
   const [exiting, setExiting] = useState(false);
   const [heroReady, setHeroReady] = useState(() => hasShownPreloader);
@@ -428,6 +430,7 @@ export default function Home() {
       <IntroHome />
       <Noticias home />
       <SectionShortcut to="/noticias" />
+      <ProximosTreinta es={lang !== "en"} corta />
     </main>
   );
 }
