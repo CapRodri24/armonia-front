@@ -1,7 +1,6 @@
 
 import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   ArrowRight,
   Heart,
   Globe,
@@ -227,101 +226,6 @@ export default function Donar() {
     <div className="min-h-screen bg-background">
 
       {/* ==================================
-          PORTADA
-          ================================== */}
-
-      <section
-        className="
-          relative isolate overflow-hidden
-          bg-brand-deep text-white
-        "
-      >
-        <img
-          src="/images/home/1.webp"
-          alt=""
-          className="
-            absolute inset-0 -z-20
-            h-full w-full object-cover
-            object-center
-          "
-        />
-
-        <div
-          aria-hidden="true"
-          className="
-            absolute inset-0 -z-10
-            bg-gradient-to-r
-            from-black/80 via-black/50
-            to-black/35
-          "
-        />
-
-        <div
-          className="
-            container-site relative
-            py-14 sm:py-20 lg:py-24
-          "
-        >
-          <Link
-            to="/"
-            className="
-              inline-flex items-center gap-2
-              text-sm font-medium text-white/80
-              transition-colors hover:text-white
-            "
-          >
-            <ArrowLeft className="size-4" />
-
-            {es ? "Volver al inicio" : "Back to home"}
-          </Link>
-
-          <div className="mt-8 max-w-3xl">
-
-            <span
-              className="
-                inline-flex items-center gap-2
-                rounded-full border border-white/25
-                bg-white/10 px-4 py-2
-                text-xs font-semibold uppercase
-                tracking-[0.2em]
-                backdrop-blur-sm
-              "
-            >
-              <Heart className="size-4" />
-
-              {es
-                ? "Apoya la conservación"
-                : "Support conservation"}
-            </span>
-
-            <h1
-              className="
-                mt-6 font-display
-                text-4xl leading-tight text-white
-                sm:text-5xl lg:text-6xl
-              "
-            >
-              {es
-                ? "Por las aves. Por Bolivia."
-                : "For birds. For Bolivia."}
-            </h1>
-
-            <p
-              className="
-                mt-5 max-w-2xl
-                text-base leading-relaxed
-                text-white/85 sm:text-lg
-              "
-            >
-              {es
-                ? "Tu aporte hace posible que sigamos protegiendo las aves amenazadas, conservando sus hábitats y trabajando junto a las comunidades locales de Bolivia."
-                : "Your contribution helps us continue protecting threatened birds, conserving their habitats and working alongside local communities in Bolivia."}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ==================================
           MÉTODOS DE DONACIÓN
           ================================== */}
 
@@ -340,7 +244,7 @@ export default function Donar() {
               {es ? "Tu aporte cuenta" : "Your gift matters"}
             </span>
 
-            <h2
+            <h1
               className="
                 mt-3 font-display text-3xl
                 text-brand-deep sm:text-4xl
@@ -349,7 +253,7 @@ export default function Donar() {
               {es
                 ? "Elige cómo apoyar"
                 : "Choose how to give"}
-            </h2>
+            </h1>
 
             <p
               className="

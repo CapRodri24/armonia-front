@@ -34,6 +34,8 @@ const GEOMETRIAS = {
   andes: "M4 28 L30 12 L46 22 L70 4 L88 18 L100 12 L116 22",
   seco: "M4 26 L30 26 L34 16 L52 16 L58 6 L80 6 L84 16 L100 16 L104 24 L116 24",
   amazonia: "M10 26 C40 32 60 18 40 14 C22 10 52 2 78 4 C100 6 112 4 116 2",
+  // Impacto Nacional: arco amplio y suave.
+  nacional: "M4 22 C30 8 90 8 116 22",
 };
 /** Línea madre: eje del sistema visual, para los paisajes sin geometría propia. */
 const LINEA_MADRE = "M4 20 C24 12 40 12 60 17 C80 22 96 22 116 14";
@@ -47,6 +49,7 @@ function geometria(nombre: string): string | null {
   if (/yunga/.test(n)) return GEOMETRIAS.yungas;
   if (/andes altos|alto andino|altiplano/.test(n)) return GEOMETRIAS.andes;
   if (/amazon/.test(n)) return GEOMETRIAS.amazonia;
+  if (/programas clave|impacto nacional|alcance nacional|kba/.test(n)) return GEOMETRIAS.nacional;
   return null;
 }
 
@@ -65,7 +68,7 @@ function TramaNacional({ className }: { className: string }) {
 export function LineaPaisaje({ nombre, color, className = "h-8 w-32" }: { nombre: string; color: string | null | undefined; className?: string }) {
   const n = normalizar(nombre);
   // El mapa general reúne a todos los paisajes: se dibuja la trama nacional completa.
-  if (/mapa|general|nacional/.test(n)) return <TramaNacional className={className} />;
+  if (/mapa|general/.test(n)) return <TramaNacional className={className} />;
   return <svg viewBox="0 0 120 32" aria-hidden="true" className={className} fill="none">
     <path d={geometria(nombre) ?? LINEA_MADRE} stroke={colorPaisaje(color)} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>;

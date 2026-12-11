@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Feather, Bird, Mountain, Trees, Leaf, Users } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Feather, Bird, Mountain, Trees, Globe, Leaf, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
@@ -10,13 +10,14 @@ import { listarPaisajesPublicos, type PaisajePublicoResumen } from "@/api/paisaj
 
 const SLIDE_DURATION = 7500;
 const SLIDE_TRANSITION = 1200;
-const SLIDE_COUNT = 5;
+const SLIDE_COUNT = 6;
 const SLIDE_KEYWORDS: Record<string, string[]> = {
   beni: ["beni", "pastizal"],
   yungas: ["yunga"],
   andes: ["andes"],
   seco: ["seco", "interandino"],
   amazonia: ["amazon"],
+  nacional: ["programas clave", "nacional"],
 };
 /**
  * Geometrías territoriales de la identidad visual de Armonía: cada paisaje tiene su trazo y color.
@@ -28,6 +29,8 @@ const LANDSCAPE_GEOMETRY: Record<string, { color: string; d: string }> = {
   andes: { color: "#2A86D6", d: "M3 21 L30 10 L42 16 L62 3 L82 16 L92 11 L117 21" },
   seco: { color: "#D2602E", d: "M3 20 L16 20 L23 14 L43 14 L51 5 L73 5 L79 12 L95 12 L100 17 L117 17" },
   amazonia: { color: "#8DAA2C", d: "M3 20 C12 12 38 14 54 14 C70 14 76 7 64 5 C55 4 57 1 70 1 C88 1 106 4 117 9" },
+  // Impacto Nacional: arco amplio y suave, como en el Informe de 30 años.
+  nacional: { color: "#3B8FE0", d: "M3 17 C28 7 92 7 117 17" },
 };
 const normalizeText = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 let hasShownPreloader = false;
@@ -133,6 +136,17 @@ function Hero({ ready }: { ready: boolean }) {
       tab: t<string>("landscapes.items.amazonia.name"),
       subtitle: es ? "Bosques tropicales y ríos" : "Tropical forests and rivers",
 
+    },
+    {
+      id: "nacional", image: "/images/home/6.webp", icon: Globe,
+      kicker: es ? "Alcance nacional" : "Nationwide reach",
+      title: es ? ["Impacto Nacional"] : ["National Impact"],
+      description: es
+        ? "Armonía lideró la identificación de las 97 Áreas Clave para la Biodiversidad de Bolivia y, junto a comunidades y gobiernos, impulsa áreas protegidas subnacionales y campañas contra el tráfico de fauna para ampliar el impacto más allá de los cinco paisajes."
+        : "Armonía led the identification of Bolivia's 97 Key Biodiversity Areas and, with communities and governments, promotes subnational protected areas and campaigns against wildlife trafficking to extend its impact beyond the five landscapes.",
+      primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("nacional"), internal: true },
+      tab: es ? "Impacto Nacional" : "National Impact",
+      subtitle: es ? "Áreas clave para la biodiversidad" : "Key Biodiversity Areas",
     },
   ];
 
