@@ -1,9 +1,7 @@
 
 import {
   Briefcase,
-  GraduationCap,
   HeartHandshake,
-  Microscope,
   ArrowRight,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -29,20 +27,6 @@ export default function Oportunidades() {
       text: es
         ? "Ejemplo de actividades de apoyo a monitoreo, restauración y educación ambiental."
         : "Sample activities supporting monitoring, restoration and environmental education.",
-    },
-    {
-      icon: GraduationCap,
-      title: es ? "Prácticas profesionales" : "Internships",
-      text: es
-        ? "Ejemplo de espacios formativos para estudiantes y recién graduados."
-        : "Sample learning opportunities for students and recent graduates.",
-    },
-    {
-      icon: Microscope,
-      title: es ? "Investigación y tesis" : "Research and theses",
-      text: es
-        ? "Ejemplo de colaboración académica vinculada con aves, hábitats y comunidades."
-        : "Sample academic collaboration on birds, habitats and communities.",
     },
   ];
 

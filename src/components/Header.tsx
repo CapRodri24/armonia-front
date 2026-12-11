@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, Home, Menu, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, Heart, Home, Menu, X } from "lucide-react";
 import { useI18n, type Lang } from "@/i18n/I18nProvider";
 import { rutaInterna } from "@/config/rutas";
 import { Logo } from "./Logo";
 import { listarPaisajesPublicos, type PaisajePublicoResumen } from "@/api/paisajesPublicosApi";
 import { listarProgramasPublicos, type ProgramaPublicoResumen } from "@/api/programasPublicosApi";
 import { Button } from "@/components/ui/button";
+import { agruparPorCategoria, esMapaGeneral } from "@/config/categoriasPrograma";
 
 export const quickLinks = [
   { key: "donate", href: "/donar" },
@@ -25,6 +26,8 @@ type NavItem = {
   to: string;
   hash?: string;
   children?: NavItem[];
+  /** Título de grupo (Programas, Proyectos…): se muestra como etiqueta, sin enlace. */
+  encabezado?: boolean;
 };
 type NavGroup = NavItem;
 
@@ -37,20 +40,9 @@ const navSections: NavGroup[] = [
     hash: "nosotros",
     children: [
       { key: "about-who", es: "Quiénes somos", en: "Who we are", to: "/nosotros", hash: "quienes-somos" },
-      { key: "about-board", es: "Junta directiva", en: "Board", to: "/nosotros", hash: "junta-directiva" },
+      { key: "about-board", es: "Comité Ejecutivo y Junta", en: "Executive Committee & Board", to: "/nosotros", hash: "junta-directiva" },
       { key: "about-team", es: "Nuestro equipo", en: "Our team", to: "/nosotros", hash: "equipo" },
-      {
-        key: "about-partners",
-        es: "Socios y aliados",
-        en: "Partners & allies",
-        to: "/nosotros",
-        hash: "socios",
-        children: [
-          { key: "about-partners-fin", es: "Socios y financieros", en: "Partners & funders", to: "/nosotros", hash: "socios-financieros" },
-          { key: "about-partners-strat", es: "Aliados estratégicos", en: "Strategic allies", to: "/nosotros", hash: "aliados-estrategicos" },
-          { key: "about-partners-corp", es: "Miembros corporativos", en: "Corporate members", to: "/nosotros", hash: "miembros-corporativos" },
-        ],
-      },
+      { key: "about-partners", es: "Socios y aliados", en: "Partners & allies", to: "/nosotros", hash: "socios" },
       { key: "about-jobs", es: "Oportunidades", en: "Opportunities", to: "/nosotros", hash: "oportunidades" },
     ],
   },
@@ -128,24 +120,19 @@ function LangSwitch() {
   </div>;
 }
 
-/** Logo conmemorativo de los 30 años (1996-2026); lleva a las noticias. Del mismo tamaño visual que el logo principal. */
-function AnniversaryBadge({ onClick, className = "h-12 lg:h-[54px]" }: { onClick?: (() => void) | undefined; className?: string }) {
+/** Botón «Donar» del encabezado (reemplaza al distintivo de los 30 años). */
+function DonarBoton({ onClick, className = "" }: { onClick?: (() => void) | undefined; className?: string }) {
   const { lang } = useI18n();
   return (
-    <Link
-      to="/30-aniversario-de-armonia/"
-      onClick={onClick}
-      title={lang === "es" ? "30 años conservando las aves de Bolivia" : "30 years protecting Bolivia’s birds"}
-      className="shrink-0 rounded-md transition-transform duration-300 motion-safe:hover:-translate-y-0.5 motion-safe:hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
-    >
-      <img
-        src="/images/logo-30-anos.png"
-        alt={lang === "es" ? "Armonía, 30 años (1996-2026)" : "Armonía, 30 years (1996-2026)"}
-        className={`${className} block w-auto object-contain [filter:drop-shadow(0_0_1px_rgba(255,255,255,.95))_drop-shadow(0_0_6px_rgba(255,255,255,.5))_drop-shadow(0_2px_6px_rgba(0,0,0,.35))]`}
-      />
+    <Link to="/donar" onClick={onClick}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-bold text-primary shadow-sm transition-colors hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light sm:px-4 ${className}`}>
+      <Heart className="size-4" aria-hidden="true" />{lang === "es" ? "Donar" : "Donate"}
     </Link>
   );
 }
+
+/** Acceso de texto a la sección «Treinta años». */
+const RUTA_TREINTA = "/30-aniversario-de-armonia";
 
 /* Ítem de subsección estilizado (hover con acento, fondo y desplazamiento) */
 function DropdownItem({
@@ -180,6 +167,12 @@ function DropdownItem({
   );
 }
 
+/** Etiqueta de grupo dentro de un submenú (Programas, Proyectos, Iniciativas anteriores). */
+function GrupoMenu({ item }: { item: NavItem }) {
+  const { lang } = useI18n();
+  return <p className="px-3 pb-0.5 pt-2 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground first:pt-1">{pick(lang, item.es, item.en)}</p>;
+}
+
 /* Sub-subsecciones en panel lateral (z-50 para no quedar tapado) */
 function SubDropdown({
   items,
@@ -195,9 +188,9 @@ function SubDropdown({
       <span className={`absolute top-4 size-2 rotate-45 border-border bg-popover ${alignLeft ? "right-1 border-r border-t" : "left-1 border-l border-b"}`} />
       <div className="relative rounded-xl border border-border bg-popover p-2 shadow-xl ring-1 ring-black/5">
         <div className="flex flex-col gap-0.5">
-          {items.map((sub) => (
-            <DropdownItem key={sub.key} item={sub} onNavigate={onNavigate} />
-          ))}
+          {items.map((sub) => sub.encabezado
+            ? <GrupoMenu key={sub.key} item={sub} />
+            : <DropdownItem key={sub.key} item={sub} onNavigate={onNavigate} />)}
         </div>
       </div>
     </div>
@@ -272,7 +265,7 @@ function MobileSection({ section, onNavigate }: { section: NavGroup; onNavigate:
                   {item.key === "about-partners" && (
                     <DropdownItem item={{ key: item.key, es: "Ver socios y aliados", en: "View partners and allies", to: item.to, hash: "socios" }} onNavigate={onNavigate} />
                   )}
-                  {item.children.map((sub) => (
+                  {item.children.map((sub) => sub.encabezado ? <GrupoMenu key={sub.key} item={sub} /> : (
                     <Button
                       key={sub.key}
                       asChild
@@ -329,15 +322,19 @@ export function Header() {
     if (section.key !== "landscapes") return section;
     return {
       ...section,
-      children: paisajesPublicos.map((p) => ({
+      children: paisajesPublicos.filter((p) => !esMapaGeneral(p.titulo_es)).map((p) => ({
         key: `paisaje-db-${p.id_paisaje}`,
         es: p.titulo_es,
         en: p.titulo_en,
         to: `/paisajes?paisaje=${encodeURIComponent(p.id_paisaje)}`,
-        children: programasPublicos.filter(pr => pr.id_paisaje === p.id_paisaje).map(pr => ({
-          key: `programa-db-${pr.id_programa}`, es: pr.titulo_es, en: pr.titulo_en,
-          to: `/programas?programa=${encodeURIComponent(pr.id_programa)}`,
-        })),
+        // Programas → Proyectos → Iniciativas anteriores, cada grupo con su etiqueta.
+        children: agruparPorCategoria(programasPublicos.filter(pr => pr.id_paisaje === p.id_paisaje)).flatMap((g) => [
+          { key: `grupo-${p.id_paisaje}-${g.id}`, es: g.es, en: g.en, to: "", encabezado: true },
+          ...g.items.map(pr => ({
+            key: `programa-db-${pr.id_programa}`, es: pr.titulo_es, en: pr.titulo_en,
+            to: `/programas?programa=${encodeURIComponent(pr.id_programa)}`,
+          })),
+        ]),
       })),
     };
   });
@@ -458,13 +455,20 @@ export function Header() {
                   </li>
                 );
               })}
+              <li>
+                <Link to={RUTA_TREINTA} aria-current={pathname.startsWith(RUTA_TREINTA) ? "page" : undefined}
+                  className={`relative inline-flex items-center rounded-md px-2 py-3 text-sm font-medium xl:px-3 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${pathname.startsWith(RUTA_TREINTA) ? "text-white" : "text-white/85"}`}>
+                  {pick(lang, "Treinta años", "Thirty years")}
+                  {pathname.startsWith(RUTA_TREINTA) && <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-brand-light" />}
+                </Link>
+              </li>
             </ul>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-4 lg:gap-2 xl:gap-4">
             <Link to="/" aria-label={pick(lang, "Inicio", "Home")} aria-current={isHome ? "page" : undefined} onClick={() => { if (isHome) window.scrollTo({ top: 0, behavior: "auto" }); }} className="grid size-8 shrink-0 place-items-center rounded-md text-white hover:bg-white/10 lg:hidden"><Home className="size-5" /></Link>
             <div className="hidden sm:block"><LangSwitch /></div>
-            <AnniversaryBadge />
+            <DonarBoton className="hidden min-[400px]:inline-flex" />
             <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white lg:hidden" aria-label={t("nav.menu")} aria-expanded={open} onClick={() => setOpen(true)}>
               <Menu />
             </Button>
@@ -487,8 +491,13 @@ export function Header() {
                 </Button>
               </div>
               {seccionesNavegacion.map((s) => <MobileSection key={s.key} section={s} onNavigate={() => setOpen(false)} />)}
+              <div className="border-b border-border/70 py-2">
+                <Button asChild variant="ghost" className="w-full justify-start text-base">
+                  <Link to={RUTA_TREINTA} onClick={() => setOpen(false)}>{pick(lang, "Treinta años", "Thirty years")}</Link>
+                </Button>
+              </div>
               <div className="mt-6 flex items-center justify-center gap-3">
-                <AnniversaryBadge onClick={() => setOpen(false)} />
+                <DonarBoton onClick={() => setOpen(false)} className="bg-primary text-primary-foreground hover:bg-brand-deep" />
               </div>
             </nav>
           </div>

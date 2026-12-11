@@ -10,7 +10,9 @@ import {
 import { useI18n } from "@/i18n/I18nProvider";
 import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
-import { Agradecimientos, ListasEquipo, ListasJunta } from "@/components/nosotros/ListasInforme";
+import { ListasJunta } from "@/components/nosotros/ListasInforme";
+import { SociosLogos } from "@/components/nosotros/SociosLogos";
+import { LineaPaisaje } from "@/components/contenido/LineaPaisaje";
 
 import {
   listarNosotros,
@@ -23,8 +25,8 @@ import {
 const sections = {
   "junta-directiva": {
     id: "junta-directiva",
-    es: "Junta directiva",
-    en: "Board of directors",
+    es: "Comité Ejecutivo",
+    en: "Executive Committee",
     icon: Landmark,
   },
   equipo: {
@@ -190,6 +192,18 @@ function ImagenSocio({ p }: { p: Profile }) {
   );
 }
 
+// Color oficial de cada paisaje para la línea del área del personal.
+function colorArea(area: string) {
+  const n = area.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/seco|interandino|valles/.test(n)) return "#D2602E";
+  if (/beni|pastizal/.test(n)) return "#E7B91F";
+  if (/yunga/.test(n)) return "#2c7a3c";
+  if (/andes|alto andino/.test(n)) return "#1f6fbf";
+  if (/amazon/.test(n)) return "#8DAA2C";
+  if (/nacional/.test(n)) return "#3B8FE0";
+  return "#2381C4";
+}
+
 // Nuestro equipo: agrupado por área, en el orden en que aparecen las personas.
 function PorArea({ items, es }: { items: Profile[]; es: boolean }) {
   const grupos: { clave: string; area: string; items: Profile[] }[] = [];
@@ -205,7 +219,7 @@ function PorArea({ items, es }: { items: Profile[]; es: boolean }) {
       {grupos.map((g) => (
         <div key={g.clave} className="space-y-4">
           <h3 className="flex items-center gap-3 font-display text-2xl leading-tight text-brand-deep">
-            <span className="h-7 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+            <LineaPaisaje nombre={g.area} color={colorArea(g.area)} className="h-6 w-16 shrink-0" />
             {g.area}
             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-sans text-sm font-semibold text-primary">{g.items.length}</span>
           </h3>
@@ -324,46 +338,10 @@ export default function NosotrosRegistros({
           )
         ) : null}
 
-        {category === "socios" &&
-          partnerSections.map((c) => {
-            const label = categories.find(
-              (x) => x.id === c.id
-            );
-
-            const records = items.filter(
-              (p) => p.partnerCategory === c.id
-            );
-
-            return (
-              <div
-                key={c.id}
-                id={c.anchor}
-                className="scroll-mt-28 space-y-5"
-              >
-                <h3 className="font-display text-2xl leading-tight text-brand-deep">
-                  {es
-                    ? label?.name || c.es
-                    : label?.nameEn || c.en}
-                </h3>
-
-                {!loading &&
-                  !error &&
-                  (records.length ? (
-                    <Cards items={records} es={es} />
-                  ) : (
-                    <p className="text-muted-foreground">
-                      {es
-                        ? "Todavía no hay información disponible."
-                        : "No information is available yet."}
-                    </p>
-                  ))}
-              </div>
-            );
-          })}
+        {category === "socios" && !loading && !error && <SociosLogos registros={items} es={es} />}
 
         {!loading && !error && category === "junta-directiva" && <ListasJunta es={es} />}
-        {!loading && !error && category === "equipo" && <ListasEquipo es={es} />}
-        {category === "socios" && <Agradecimientos es={es} />}
+
       </div>
     </section>
   );

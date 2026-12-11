@@ -3,7 +3,6 @@
 import { ArrowRight, ArrowUpRight, Bird, Compass, Eye, Handshake, Trees, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useI18n } from "@/i18n/I18nProvider";
-import { LineaTiempo } from "@/components/contenido/BloquesNarrativos";
 
 const FOTOS = {
   portada: "/images/informe-30/ninas-plantines.webp",
@@ -32,23 +31,6 @@ const historia = {
     "In 2002, Bennett Hennessey and Sebastian K. Herzog began to give the organization its shape: they set up an accounting and administration unit and launched Armonía's first projects and programs. During those years the Blue-throated Macaw program was consolidated and several other initiatives were born —around the Red-fronted Macaw, the Horned Curassow and the Polylepis forests— while the organization expanded into several departments of the country. This momentum was possible thanks to a significant number of young people who shared a passion for protecting Bolivia's biodiversity and, above all, its birds.",
     "In August 2016, Rodrigo Soria took over the leadership of Armonía at a time when it was clear that the organization needed to evolve and renew the focus of its programs. That same year Armonía drew up its first ten-year strategy, built on six pillars: species protection, management of key sites, community strengthening, public awareness, science for conservation and institutional sustainability. That roadmap guided the organization's work over the last ten years; today Armonía is returning to the same exercise to refocus the strategy that will guide it through the next decade.",
     "The name is no accident. Armonía describes the relationship people can build with the natural world: sustaining and improving their lives in balance with the ecosystems that make them possible. Thirty years after its official founding, Armonía works at the scale of whole landscapes, alongside those who share their land with threatened species and on a rigorous scientific basis, true to the balance that gave it its name.",
-  ],
-};
-
-const hitos = {
-  es: [
-    { anio: "1992", texto: "La inquietud inicial." },
-    { anio: "1993", texto: "Primera lista de aves de Bolivia e inicio de expediciones e investigaciones sobre la Paraba Barba Azul." },
-    { anio: "1996", texto: "Personería jurídica: el nacimiento oficial." },
-    { anio: "2002", texto: "Nuevo liderazgo, nuevos objetivos." },
-    { anio: "2026", texto: "Cinco paisajes y treinta años de logros en conservación." },
-  ],
-  en: [
-    { anio: "1992", texto: "The first concern." },
-    { anio: "1993", texto: "First list of the birds of Bolivia and the start of expeditions and research on the Blue-throated Macaw." },
-    { anio: "1996", texto: "Legal status: the official birth." },
-    { anio: "2002", texto: "New leadership, new goals." },
-    { anio: "2026", texto: "Five landscapes and thirty years of conservation achievements." },
   ],
 };
 
@@ -171,10 +153,8 @@ export default function QuienesSomos() {
           <div className="gap-8 space-y-4 lg:columns-2 [&>p]:break-inside-avoid">
             {(es ? historia.es : historia.en).map((p) => <p key={p} className={parrafo}>{p}</p>)}
           </div>
-          <h4 className="pt-2 font-display text-xl font-bold text-brand-deep sm:text-2xl">{es ? "Hitos históricos" : "Milestones"}</h4>
-          <LineaTiempo hitos={es ? hitos.es : hitos.en} />
           <Link to="/30-aniversario-de-armonia" className="inline-flex items-center gap-2 font-semibold text-primary hover:underline">
-            {es ? "Lee la carta de nuestro director por los 30 años" : "Read our director's 30th-anniversary letter"}<ArrowRight className="size-4" />
+            {es ? "Conoce nuestros treinta años: carta del director e hitos" : "Explore our thirty years: director's letter and milestones"}<ArrowRight className="size-4" />
           </Link>
         </div>
 

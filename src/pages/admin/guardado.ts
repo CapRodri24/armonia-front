@@ -90,7 +90,7 @@ export async function guardarNoticia(b: BorradorNoticia, clave: string): Promise
 
 export async function guardarPrograma(b: BorradorPrograma, clave: string): Promise<void> {
   const t = await preparar(b);
-  const datos: ProgramaEntrada = { titulo_es: t.titulo_es, titulo_en: t.titulo_en, id_paisaje: t.id_paisaje, bloques: sinLocal(t.bloques) };
+  const datos: ProgramaEntrada = { titulo_es: t.titulo_es, titulo_en: t.titulo_en, id_paisaje: t.id_paisaje, categoria: t.categoria ?? "programa", bloques: sinLocal(t.bloques) };
   if (b.id_programa) await actualizarPrograma(b.id_programa, datos);
   else await crearPrograma({ ...datos, clave_cliente: clave });
 }

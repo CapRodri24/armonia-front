@@ -194,3 +194,12 @@ export const AGRADECIMIENTOS: GrupoNombres[] = [
     ],
   },
 ];
+
+/** Hitos históricos (Informe de 30 años, pág. 2). */
+export const HITOS: { anio: string; texto: Rol }[] = [
+  { anio: "1992", texto: r("La inquietud inicial.", "The first concern.") },
+  { anio: "1993", texto: r("Primera lista de aves de Bolivia e inicio de expediciones e investigaciones sobre la Paraba Barba Azul.", "First list of the birds of Bolivia and the start of expeditions and research on the Blue-throated Macaw.") },
+  { anio: "1996", texto: r("Personería jurídica: el nacimiento oficial.", "Legal status: the official birth.") },
+  { anio: "2002", texto: r("Nuevo liderazgo, nuevos objetivos.", "New leadership, new goals.") },
+  { anio: "2026", texto: r("Cinco paisajes y treinta años de logros en conservación.", "Five landscapes and thirty years of conservation achievements.") },
+];

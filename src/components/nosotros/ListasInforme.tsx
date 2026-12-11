@@ -21,12 +21,20 @@ function ListaRoles({ titulo, personas, es }: { titulo: string; personas: Person
   );
 }
 
-/** Debajo de las tarjetas de la Junta directiva. */
+/** Junta Directiva vigente, debajo de las tarjetas del Comité Ejecutivo. */
 export function ListasJunta({ es }: { es: boolean }) {
   return (
-    <div className="space-y-8 pt-2">
+    <div className="max-w-2xl pt-2">
+      <ListaRoles titulo={es ? "Junta Directiva" : "Board of Directors"} personas={DIRECTORIO_ACTUAL.filter((p) => !p.nombre.includes("(+)"))} es={es} />
+    </div>
+  );
+}
+
+/** Material histórico de la Junta, en la página «Treinta años». */
+export function JuntaHistorica({ es }: { es: boolean }) {
+  return (
+    <div className="space-y-8">
       <div className="grid gap-8 lg:grid-cols-2">
-        <ListaRoles titulo={es ? "Directorio actual" : "Current board"} personas={DIRECTORIO_ACTUAL} es={es} />
         <figure className="flex flex-col gap-4 self-start rounded-2xl bg-brand-deep p-5 text-white sm:flex-row sm:p-6">
           <img src={EN_MEMORIA.foto} alt={EN_MEMORIA.nombre} loading="lazy" width={270} height={275}
             className="size-28 shrink-0 rounded-xl border-2 border-white/80 object-cover sm:size-32" />
@@ -36,9 +44,9 @@ export function ListasJunta({ es }: { es: boolean }) {
             <p className="mt-2 text-sm leading-relaxed text-white/90">{es ? EN_MEMORIA.es : EN_MEMORIA.en}</p>
           </figcaption>
         </figure>
+        <ListaRoles titulo={es ? "Junta Directiva Fundadora" : "Founding Board"} personas={JUNTA_FUNDADORA} es={es} />
       </div>
       <div className="grid gap-8 lg:grid-cols-2">
-        <ListaRoles titulo={es ? "Junta Directiva Fundadora" : "Founding Board"} personas={JUNTA_FUNDADORA} es={es} />
         <ListaRoles titulo={es ? "Antiguos integrantes de la Junta Directiva" : "Former board members"} personas={JUNTA_ANTIGUA} es={es} />
       </div>
     </div>

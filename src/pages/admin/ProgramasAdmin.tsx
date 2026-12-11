@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { CATEGORIAS_PROGRAMA, categoriaDe } from "@/config/categoriasPrograma";
 import { ArrowDown, ArrowUp, Eye, ImagePlus, Loader2, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import {
   eliminarPrograma,
@@ -34,7 +35,7 @@ const tipos: { tipo: TipoBloquePaisaje; nombre: string }[] = [
   { tipo: "pdf", nombre: "PDF" },
 ];
 
-const vacio = (): BorradorLocal => ({ titulo_es: "", titulo_en: "", id_paisaje: "", bloques: [] });
+const vacio = (): BorradorLocal => ({ titulo_es: "", titulo_en: "", id_paisaje: "", categoria: "programa", bloques: [] });
 let numeroLocal = 0;
 const idLocal = () => `bloque-${++numeroLocal}`;
 const crearBloque = (tipo: TipoBloquePaisaje): BloqueLocal => ({
@@ -355,6 +356,17 @@ export default function ProgramasAdmin() {
                 <Selector label="¿A qué paisaje pertenece el programa?" required fieldId="paisaje-asociado" placeholder="Selecciona un paisaje" value={borrador.id_paisaje} onChange={(id_paisaje) => patch({ id_paisaje })}
                   options={paisajes.map((p) => ({ id: p.id_paisaje, label: p.titulo_es, color: p.color }))} />
                 <p className="mt-2 text-xs text-muted-foreground">Cada programa pertenece a un solo paisaje. Puedes cambiarlo al editar.</p>
+                <div className="mt-4" role="radiogroup" aria-label="Tipo de contenido">
+                  <span className="block text-sm font-semibold">¿Es un programa, un proyecto o una iniciativa anterior?</span>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {CATEGORIAS_PROGRAMA.map((c) => {
+                      const activo = (borrador.categoria ?? "programa") === c.id;
+                      return <button key={c.id} type="button" role="radio" aria-checked={activo} onClick={() => patch({ categoria: c.id })}
+                        className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors ${activo ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background hover:border-primary"}`}>{c.singularEs}</button>;
+                    })}
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">Define en qué grupo aparece dentro del paisaje y del menú. Cualquiera de los tres se puede vincular a una noticia.</p>
+                </div>
               </div>
               <div className="grid gap-3">
                 <label className="text-sm font-semibold">Título
@@ -448,7 +460,7 @@ export default function ProgramasAdmin() {
         {loading ? <p className="text-sm text-muted-foreground">Cargando programas…</p> : filtrados.length === 0 ? <Empty text="No hay programas para mostrar." /> :
           <div className="grid gap-4 lg:grid-cols-2">{filtrados.map((item) => <article key={item.id_programa} className="rounded-2xl border border-border bg-background p-5 shadow-sm">
             <div className="flex items-start gap-3"><span className="mt-1 size-4 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
-              <div><h3 className="font-display text-xl text-brand-deep">{item.titulo_es}</h3><p className="text-sm text-muted-foreground">{item.titulo_en}</p><p className="mt-2 text-xs font-semibold text-primary">{item.paisaje_titulo_es}</p><p className="mt-2 text-xs text-muted-foreground">{item.cantidad_bloques} bloques · {item.fecha_publicacion.replace("T", " ")}</p></div>
+              <div><h3 className="font-display text-xl text-brand-deep">{item.titulo_es}</h3><p className="text-sm text-muted-foreground">{item.titulo_en}</p><p className="mt-2 text-xs font-semibold text-primary">{item.paisaje_titulo_es} · <span className="rounded-full bg-primary/10 px-2 py-0.5">{CATEGORIAS_PROGRAMA.find((c) => c.id === categoriaDe(item.categoria))?.singularEs}</span></p><p className="mt-2 text-xs text-muted-foreground">{item.cantidad_bloques} bloques · {item.fecha_publicacion.replace("T", " ")}</p></div>
             </div>
             <div className="mt-5 flex justify-end gap-2 border-t border-border pt-3">
               <button type="button" className={secondary} disabled={busy} onClick={() => { void editar(item.id_programa); }}><Pencil className="size-4" />Editar</button>

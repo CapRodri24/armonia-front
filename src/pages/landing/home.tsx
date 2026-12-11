@@ -7,6 +7,9 @@ import { SectionShortcut } from "@/components/SectionView";
 import { Noticias } from "./noticias";
 import { ProximosTreinta } from "@/components/ProximosTreinta";
 import { listarPaisajesPublicos, type PaisajePublicoResumen } from "@/api/paisajesPublicosApi";
+import { obtenerIndicadores, type IndicadoresGestion } from "@/api/indicadoresApi";
+import { CarruselAves } from "@/components/CarruselAves";
+import { MultimediaYoutube } from "@/components/MultimediaYoutube";
 
 const SLIDE_DURATION = 7500;
 const SLIDE_TRANSITION = 1200;
@@ -301,7 +304,7 @@ function Hero({ ready }: { ready: boolean }) {
   );
 }
 
-function ImpactNumber({ value, active }: { value: number; active: boolean }) {
+function ImpactNumber({ value, active, format }: { value: number; active: boolean; format?: Intl.NumberFormat }) {
   const [number, setNumber] = useState(value);
   useEffect(() => {
     if (!active || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -315,7 +318,7 @@ function ImpactNumber({ value, active }: { value: number; active: boolean }) {
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
   }, [active, value]);
-  return <span aria-hidden="true">{number}</span>;
+  return <span aria-hidden="true">{format ? format.format(number) : number}</span>;
 }
 
 function IntroHome() {
@@ -335,21 +338,29 @@ function IntroHome() {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  // Indicadores acumulados de la gestión más reciente (se cargan desde la administración).
+  const [indicadores, setIndicadores] = useState<IndicadoresGestion | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    obtenerIndicadores(controller.signal).then(setIndicadores).catch(() => undefined);
+    return () => controller.abort();
+  }, []);
   const figures = [
-    { number: 30, icon: Bird, label: es ? "Años de conservación" : "Years of conservation" },
-    { number: 5, icon: Mountain, label: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia" },
-    { number: 3, icon: Trees, label: es ? "Reservas naturales" : "Nature reserves" },
-  ];
-  // Los cuatro compromisos de Armonía (los mismos de Nosotros › Quiénes somos).
+    { key: "especies_aves", icon: Bird, label: es ? "Especies de aves protegidas" : "Bird species protected", suffix: "" },
+    { key: "plantines", icon: Leaf, label: es ? "Plantines plantados en todos los paisajes" : "Seedlings planted across all landscapes", suffix: "" },
+    { key: "hectareas", icon: Trees, label: es ? "Hectáreas protegidas" : "Hectares protected", suffix: " ha" },
+    { key: "comunidades", icon: Users, label: es ? "Comunidades involucradas" : "Communities involved", suffix: "" },
+  ] as const;
+  const formato = new Intl.NumberFormat(es ? "es-BO" : "en-US", { maximumFractionDigits: 0 });
+  // Nuestras líneas de acción: las tres líneas estratégicas A · B · C.
   const whatWeDo = [
-    { icon: Bird, color: "#2381C4", text: es ? "Prevenimos la extinción de especies" : "We prevent species extinction" },
-    { icon: Trees, color: "#34734e", text: es ? "Conservamos hábitats clave" : "We conserve key habitats" },
-    { icon: Leaf, color: "#397c74", text: es ? "Impulsamos el uso sostenible" : "We promote sustainable use" },
-    { icon: Users, color: "#987020", text: es ? "Apoyamos a las comunidades" : "We support local communities" },
+    { letter: "A", icon: Bird, color: "#1f6fbf", title: es ? "Especies" : "Species", text: es ? "Evitar extinciones" : "Prevent extinctions" },
+    { letter: "B", icon: Trees, color: "#2c7a3c", title: es ? "Espacios" : "Spaces", text: es ? "Proteger paisajes vivos" : "Protect living landscapes" },
+    { letter: "C", icon: Users, color: "#e0701e", title: es ? "Sociedad" : "Society", text: es ? "Multiplicar el impacto" : "Multiply the impact" },
   ];
   const reveal = visible ? "motion-safe:animate-[armonia-intro-reveal_850ms_cubic-bezier(.16,1,.3,1)_both]" : "";
   return (
-    <section ref={sectionRef} id="quienes-somos-inicio" aria-labelledby="intro-home-title" className="relative isolate overflow-hidden bg-background py-16 sm:py-24 lg:py-28">
+    <section ref={sectionRef} id="quienes-somos-inicio" aria-labelledby="intro-home-title" className="relative isolate overflow-clip bg-background py-16 sm:py-24 lg:py-28">
       <style>{`@keyframes armonia-intro-reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }`}</style>
       <div aria-hidden="true" className="pointer-events-none absolute -right-44 -top-44 size-[520px] rounded-full bg-primary/5" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 -left-36 size-[380px] rounded-full border border-primary/10" />
@@ -357,7 +368,7 @@ function IntroHome() {
         <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <div className={`relative ${reveal}`}>
             <div className="group relative isolate aspect-[5/4] overflow-hidden rounded-[2rem] bg-brand-deep shadow-card sm:aspect-[6/5]">
-              <img src="/images/home/2.webp" alt={es ? "Paisaje natural de los Yungas de Bolivia" : "Natural landscape in Bolivia’s Yungas"} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:group-hover:scale-105" />
+              <CarruselAves es={es} />
               <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-black/65 via-transparent to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-9">
                 <div className="mb-3 h-0.5 w-12 bg-brand-light" />
@@ -375,17 +386,17 @@ function IntroHome() {
                 <h3 className="text-sm font-bold uppercase tracking-[.14em] text-brand-deep">{es ? "Quiénes somos" : "Who we are"}</h3>
                 <p className="mt-1.5 text-base leading-relaxed text-muted-foreground">
                   {es
-                    ? "Organización boliviana sin fines de lucro fundada en 1996. Trabajamos con comunidades locales, desde los Andes hasta la Amazonía, para proteger las aves más amenazadas del país."
-                    : "A Bolivian nonprofit founded in 1996. We work with local communities, from the Andes to the Amazon, to protect the country’s most threatened birds."}
+                    ? "Organización boliviana sin fines de lucro fundada en 1996. Trabajamos con comunidades locales, desde los Andes hasta la Amazonía, para proteger especies de aves priorizadas."
+                    : "A Bolivian nonprofit founded in 1996. We work with local communities, from the Andes to the Amazon, to protect priority bird species."}
                 </p>
               </div>
               <div>
-                <h3 className="text-sm font-bold uppercase tracking-[.14em] text-brand-deep">{es ? "Qué hacemos" : "What we do"}</h3>
-                <ul className="mt-2.5 grid gap-x-5 gap-y-2.5 sm:grid-cols-2">
-                  {whatWeDo.map(({ icon: Icon, color, text }) => (
-                    <li key={text} className="flex items-center gap-2.5">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-full" style={{ backgroundColor: `${color}1a`, color }}><Icon aria-hidden="true" className="size-4" /></span>
-                      <span className="text-sm leading-snug text-foreground/85">{text}</span>
+                <h3 className="text-sm font-bold uppercase tracking-[.14em] text-brand-deep">{es ? "Nuestras líneas de acción" : "Our lines of action"}</h3>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {whatWeDo.map(({ letter, icon: Icon, color, title, text }) => (
+                    <li key={letter} className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full text-white" style={{ backgroundColor: color }}><Icon aria-hidden="true" className="size-5" /></span>
+                      <span><b className="block text-sm uppercase tracking-wide" style={{ color }}>{letter} · {title}</b><span className="text-sm leading-snug text-foreground/85">{text}</span></span>
                     </li>
                   ))}
                 </ul>
@@ -394,16 +405,23 @@ function IntroHome() {
             <Link to="/nosotros" className="group mt-6 inline-flex min-h-12 items-center gap-4 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">{es ? "Conoce Armonía" : "Discover Armonía"}<ArrowRight className="size-5 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" /></Link>
           </div>
         </div>
-        <div className={`relative mt-10 grid overflow-hidden rounded-[2rem] bg-brand-deep text-white shadow-card sm:mt-16 sm:grid-cols-3 ${reveal}`} style={visible ? { animationDelay: "240ms" } : undefined}>
+        <div className={`relative mt-10 grid overflow-hidden rounded-[2rem] bg-brand-deep text-white shadow-card sm:mt-16 sm:grid-cols-2 lg:grid-cols-4 ${reveal}`} style={visible ? { animationDelay: "240ms" } : undefined}>
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-black/10"/>
           {figures.map((figure, index) => {
             const Icon = figure.icon;
-            return <div key={figure.number} className={`group relative flex items-center gap-5 px-6 py-7 sm:flex-col sm:gap-3 sm:px-4 sm:py-9 sm:text-center ${index > 0 ? "border-t border-white/20 sm:border-l sm:border-t-0" : ""}`}>
+            const valor = indicadores?.[figure.key] != null ? Number(indicadores[figure.key]) : null;
+            return <div key={figure.key} className={`group relative flex items-center gap-5 px-6 py-7 sm:flex-col sm:gap-3 sm:px-4 sm:py-9 sm:text-center ${index > 0 ? "border-t border-white/20" : ""} ${index % 2 === 1 ? "sm:border-l" : ""} ${index === 1 ? "sm:border-t-0" : ""} ${index >= 2 ? "lg:border-t-0 lg:border-l" : ""}`}>
               <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/25 bg-white/10 text-brand-light motion-safe:transition-transform motion-safe:group-hover:-translate-y-1"><Icon aria-hidden="true" className="size-6" /></span>
-              <div><p className="font-display text-5xl font-black leading-none tabular-nums text-white sm:text-6xl"><span className="sr-only">{figure.number}</span><ImpactNumber value={figure.number} active={visible} /></p><p className="mt-2 text-base font-medium text-white/95 sm:text-lg">{figure.label}</p></div>
+              <div>
+                {valor !== null && Number.isFinite(valor)
+                  ? <p className="font-display text-4xl font-black leading-none tabular-nums text-white sm:text-5xl"><span className="sr-only">{formato.format(valor)}{figure.suffix}</span><span aria-hidden="true"><ImpactNumber value={valor} active={visible} format={formato} />{figure.suffix}</span></p>
+                  : <p className="font-display text-2xl font-bold leading-none text-white/90 sm:text-3xl">{es ? "Próximamente" : "Coming soon"}</p>}
+                <p className="mt-2 text-base font-medium text-white/95">{figure.label}</p>
+              </div>
             </div>;
           })}
         </div>
+        {indicadores && <p className="mt-3 text-center text-xs text-muted-foreground">{es ? `Datos acumulados con corte a diciembre de ${indicadores.gestion}.` : `Cumulative figures as of December ${indicadores.gestion}.`}</p>}
       </div>
     </section>
   );
@@ -442,9 +460,10 @@ export default function Home() {
       {showPreloader && <Preloader exiting={exiting} />}
       <Hero ready={heroReady} />
       <IntroHome />
+      <ProximosTreinta es={lang !== "en"} corta />
       <Noticias home />
       <SectionShortcut to="/noticias" />
-      <ProximosTreinta es={lang !== "en"} corta />
+      <MultimediaYoutube es={lang !== "en"} />
     </main>
   );
 }

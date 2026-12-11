@@ -41,6 +41,8 @@ export function ProximosTreinta({ es, corta = false }: { es: boolean; corta?: bo
             <li><b className="block font-display text-lg">{es ? "Futuro" : "Future"}</b>{es ? "Nuestro compromiso" : "Our commitment"}</li>
           </ol>
         )}
+        {/* En el inicio las líneas estratégicas ya están en «Nuestras líneas de acción». */}
+        {!corta && <>
         <p className="mt-8 font-display text-xl text-primary">{es ? "Nuestra mirada al futuro se sostiene en tres líneas estratégicas." : "Our vision for the future rests on three strategic lines."}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {lineas.map(({ icon: Icon, color, t, s }) => (
@@ -50,6 +52,7 @@ export function ProximosTreinta({ es, corta = false }: { es: boolean; corta?: bo
             </div>
           ))}
         </div>
+        </>}
         <p className="mt-10 text-center font-display text-2xl font-bold text-primary sm:text-3xl">{es ? "Construyamos juntos los próximos 30 años de conservación." : "Let's build the next 30 years of conservation together."}</p>
       </div>
     </section>

@@ -19,7 +19,7 @@ import Oportunidades from "./nosotros/oportunidades";
 
 const sections = [
   { id: "quienes-somos", es: "Quiénes somos", en: "Who we are", icon: Compass },
-  { id: "junta-directiva", es: "Junta directiva", en: "Board of directors", icon: Landmark },
+  { id: "junta-directiva", es: "Comité Ejecutivo", en: "Executive Committee", icon: Landmark },
   { id: "equipo", es: "Nuestro equipo", en: "Our team", icon: Users },
   { id: "socios", es: "Socios y aliados", en: "Partners and allies", icon: Handshake },
   { id: "oportunidades", es: "Oportunidades", en: "Opportunities", icon: Briefcase },

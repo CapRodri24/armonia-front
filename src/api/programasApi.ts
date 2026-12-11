@@ -5,6 +5,7 @@ import type { BloquePaisaje } from "./paisajesApi";
 export type ProgramaResumen = {
   id_programa: string;
   id_paisaje: string;
+  categoria?: "programa" | "proyecto" | "anterior";
   paisaje_titulo_es: string;
   id_contenido: string;
   titulo_es: string;
@@ -23,6 +24,7 @@ export type ProgramaEntrada = {
   titulo_es: string;
   titulo_en: string;
   id_paisaje: string;
+  categoria?: "programa" | "proyecto" | "anterior";
   bloques: BloquePaisaje[];
   /** Solo al crear: permite reintentar el envío sin duplicar el registro. */
   clave_cliente?: string;

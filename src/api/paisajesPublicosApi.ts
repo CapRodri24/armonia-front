@@ -38,6 +38,8 @@ export type BloquePublico = {
 
 export type ProgramaAsociado = {
   id_programa: string;
+  /** programa | proyecto | anterior (iniciativa anterior). */
+  categoria?: "programa" | "proyecto" | "anterior";
   titulo_es: string;
   titulo_en: string;
   id_imagen_portada: string | null;

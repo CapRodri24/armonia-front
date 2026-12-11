@@ -3,9 +3,11 @@
 // (el video del original es un «Video Placeholder» de Elementor, por eso no se incluye).
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, FileText, Heart, Users, Coins, BookMarked } from "lucide-react";
+import { ArrowRight, BookOpen, FileText, Heart } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { ProximosTreinta } from "@/components/ProximosTreinta";
+import { LineaTiempo } from "@/components/contenido/BloquesNarrativos";
+import { JuntaHistorica } from "@/components/nosotros/ListasInforme";
+import { HITOS } from "@/config/informe30";
 import { CartaDirector } from "@/components/CartaDirector";
 import { CRONICA_RUTA } from "@/content/rutasContenido";
 
@@ -14,7 +16,6 @@ const imagenes = {
   portada: "/images/aniversario/portada-30-anos.jpg",
   donar: "/images/aniversario/donar-30-anos.webp",
   cronica: "/images/aniversario/cronica-apolo-1996.webp",
-  lineaTiempo: "/images/aniversario/linea-de-tiempo.webp",
 };
 
 
@@ -87,7 +88,6 @@ const textos = {
   },
 } as const;
 
-const iconosCifras = [Users, Coins, BookMarked];
 const boton = "inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition";
 
 export default function Aniversario() {
@@ -152,30 +152,18 @@ export default function Aniversario() {
       </div>
     </section>
 
-    {/* Cifras */}
-    <section className="bg-brand-deep py-14 text-white sm:py-20">
-      <div className="container-site">
-        <h2 className="text-center font-display text-3xl sm:text-4xl">{t.cifrasTitulo}</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {t.cifras.map((c, i) => {
-            const Icono = iconosCifras[i] ?? Users;
-            return <article key={c.titulo} className="rounded-3xl bg-white/10 p-7 text-center ring-1 ring-white/15">
-              <Icono className="mx-auto size-8 text-[#9fd3f5]" aria-hidden="true" />
-              <p className="mt-4 font-display text-4xl font-bold sm:text-5xl">{c.valor}</p>
-              <p className="mt-2 text-sm font-bold uppercase tracking-wide text-[#9fd3f5]">{c.titulo}</p>
-              <p className="mt-3 text-sm leading-relaxed text-white/85">{c.texto}</p>
-            </article>;
-          })}
+    {/* Historia: hitos y la Junta que hizo posibles estos treinta años (antes en Nosotros). */}
+    <section className="bg-secondary/40 py-14 sm:py-20">
+      <div className="container-site space-y-12">
+        <div>
+          <h2 className="font-display text-3xl text-brand-deep sm:text-4xl">{lang === "en" ? "Milestones" : "Hitos históricos"}</h2>
+          <div className="mt-6"><LineaTiempo hitos={HITOS.map((h) => ({ anio: h.anio, texto: lang === "en" ? h.texto.en : h.texto.es }))} /></div>
+        </div>
+        <div>
+          <h2 className="font-display text-3xl text-brand-deep sm:text-4xl">{lang === "en" ? "The people who started it all" : "Quienes hicieron posible esta historia"}</h2>
+          <div className="mt-6"><JuntaHistorica es={lang !== "en"} /></div>
         </div>
       </div>
     </section>
-
-    {/* Línea de tiempo */}
-    <section className="container-site py-14 sm:py-20">
-      <h2 className="text-center font-display text-3xl text-brand-deep sm:text-4xl">{t.lineaTiempoTitulo}</h2>
-      <img src={imagenes.lineaTiempo} alt={t.lineaTiempoAlt} loading="lazy" className="mx-auto mt-8 block h-auto w-full max-w-5xl" />
-    </section>
-
-    <ProximosTreinta es={lang !== "en"} />
   </main>;
 }

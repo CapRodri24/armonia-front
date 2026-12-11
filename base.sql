@@ -56,7 +56,19 @@ CREATE TABLE paisaje (
 CREATE TABLE programa (
     id_programa BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_contenido BIGINT NOT NULL UNIQUE REFERENCES contenido_editorial(id_contenido) ON DELETE CASCADE,
-    id_paisaje BIGINT NOT NULL REFERENCES paisaje(id_paisaje) ON DELETE RESTRICT
+    id_paisaje BIGINT NOT NULL REFERENCES paisaje(id_paisaje) ON DELETE RESTRICT,
+    -- programa | proyecto | anterior (iniciativa anterior): agrupa los contenidos dentro del paisaje.
+    categoria VARCHAR(12) NOT NULL DEFAULT 'programa' CHECK (categoria IN ('programa', 'proyecto', 'anterior'))
+);
+
+-- Indicadores acumulados por gestión (corte a diciembre); la web muestra la más reciente. NULL = «Próximamente».
+CREATE TABLE indicador_gestion (
+    gestion SMALLINT PRIMARY KEY CHECK (gestion BETWEEN 1996 AND 2100),
+    especies_aves INTEGER CHECK (especies_aves >= 0),
+    plantines BIGINT CHECK (plantines >= 0),
+    hectareas NUMERIC(14, 2) CHECK (hectareas >= 0),
+    comunidades INTEGER CHECK (comunidades >= 0),
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW())
 );
 
 -- 6. CATEGORÍAS DE NOTICIAS.

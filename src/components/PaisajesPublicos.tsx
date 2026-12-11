@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, RefreshCw, Search, X, LayoutGrid } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { SectionHeading } from "@/components/SectionHeading";
-import { Button } from "@/components/ui/button";
 import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { EnlaceIncrustado, GrillaVideos, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
 import { GrupoCifras, LineaTiempo, leerHitos, segmentar } from "@/components/contenido/BloquesNarrativos";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
-import { LineaPaisaje, colorPaisaje, textoSobre, varsPaisaje } from "@/components/contenido/LineaPaisaje";
+import { LineaPaisaje, varsPaisaje } from "@/components/contenido/LineaPaisaje";
+import { agruparPorCategoria, esMapaGeneral } from "@/config/categoriasPrograma";
 import {
   imagenPaisajeUrl, listarPaisajesPublicos, obtenerPaisajePublico, pdfContenidoUrl,
   type FotoPublica, type PaisajePublicoResumen, type PaisajePublicoDetalle,
@@ -82,91 +81,80 @@ function textoPlano(valor: string | null | undefined): string {
   return new DOMParser().parseFromString(valor, "text/html").body.textContent?.trim() || "";
 }
 
-function normalizar(valor: string): string {
-  return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase().trim();
-}
 
+// Puntos del mapa (en % de la imagen) para cada paisaje; se reconocen por el nombre que tiene en la base.
+const PUNTOS_MAPA: { clave: RegExp; x: number; y: number }[] = [
+  { clave: /amazon/i, x: 28, y: 15 },
+  { clave: /beni|pastizal/i, x: 40, y: 33 },
+  { clave: /yunga/i, x: 19, y: 45 },
+  { clave: /seco|interandino|valles/i, x: 38, y: 63 },
+  { clave: /andes/i, x: 17, y: 74 },
+];
+
+/** Vista general de Paisajes: el mapa es el elemento central y los accesos a cada paisaje van debajo. */
 export function ListadoPaisajesPublicos() {
   const { lang } = useI18n();
   const es = lang === "es";
   const [items, setItems] = useState<PaisajePublicoResumen[]>([]);
   const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
   const [intento, setIntento] = useState(0);
-  const [query, setQuery] = useState("");
-  const [filtro, setFiltro] = useState("all");
   useEffect(() => {
     const controller = new AbortController();
     setEstado("cargando");
     listarPaisajesPublicos(controller.signal).then(data => {
-      if (!controller.signal.aborted) {
-        setItems(data);
-        setFiltro(actual => actual === "all" || data.some(p => p.id_paisaje === actual) ? actual : "all");
-        setEstado("listo");
-      }
+      if (!controller.signal.aborted) { setItems(data.filter(p => !esMapaGeneral(p.titulo_es))); setEstado("listo"); }
     }).catch(() => { if (!controller.signal.aborted) setEstado("error"); });
     return () => controller.abort();
   }, [intento]);
   const nombre = (p: PaisajePublicoResumen) => es ? p.titulo_es : p.titulo_en;
-  const descripcion = (p: PaisajePublicoResumen) => textoPlano(es ? p.descripcion_es : p.descripcion_en);
-  const visible = items.filter(p => (filtro === "all" || filtro === p.id_paisaje) && normalizar(`${nombre(p)} ${descripcion(p)}`).includes(normalizar(query)));
-  const limpiar = () => { setQuery(""); setFiltro("all"); };
+  const enlace = (p: PaisajePublicoResumen) => `/paisajes?paisaje=${encodeURIComponent(p.id_paisaje)}`;
+  const conPunto = items.map(p => ({ p, punto: PUNTOS_MAPA.find(m => m.clave.test(p.titulo_es)) })).filter((x): x is { p: PaisajePublicoResumen; punto: { clave: RegExp; x: number; y: number } } => !!x.punto);
   return <section className="section scroll-mt-24 overflow-hidden bg-muted/40" id="paisajes"><div className="container-site">
-    <SectionHeading
-      eyebrow={es ? "Paisajes" : "Landscapes"}
-      title={es ? "Diferentes paisajes, una misma misión" : "Different landscapes, one mission"}
-      text={es
-        ? "Nuestro trabajo se organiza en los grandes paisajes de Bolivia. Cada uno tiene especies, desafíos y comunidades propias."
-        : "Our work is organized around Bolivia’s major landscapes. Each has its own species, challenges and communities."}
-    />
-    <form onSubmit={e => e.preventDefault()} role="search" className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
-      <div className="relative min-w-0 flex-1">
-        <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label={es ? "Buscar paisajes" : "Search landscapes"} placeholder={es ? "Buscar paisajes…" : "Search landscapes…"} className="min-h-10 w-full min-w-0 rounded-full border border-input bg-background py-2 pl-10 pr-11 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-        {query && <button type="button" onClick={() => setQuery("")} aria-label={es ? "Limpiar búsqueda" : "Clear search"} className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground"><X className="size-4" /></button>}
-      </div>
-      <Button type="submit" className="min-h-9 rounded-full sm:shrink-0">{es ? "Buscar" : "Search"}</Button>
-    </form>
-    <div role="group" aria-label={es ? "Filtrar paisajes" : "Filter landscapes"} className="mt-4 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
-      {[{ id: "all", label: es ? "Todo" : "All", color: "" }, ...items.map(p => ({ id: p.id_paisaje, label: nombre(p), color: p.color }))].map(opcion => {
-        const activo = filtro === opcion.id;
-        return <button key={opcion.id} type="button" aria-pressed={activo} onClick={() => setFiltro(opcion.id)} style={opcion.id === "all" ? undefined : { ...varsPaisaje(opcion.color), ...(activo ? { borderColor: colorPaisaje(opcion.color), backgroundColor: `${colorPaisaje(opcion.color)}14` } : {}) }} title={opcion.label} className={`armonia-subindice flex min-h-10 max-w-[320px] shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-[999px] border px-3.5 py-1.5 text-left text-sm font-semibold leading-tight transition-colors ${opcion.id === "all" ? "text-primary" : "text-[var(--paisaje-texto)]"} ${activo ? (opcion.id === "all" ? "border-primary/60 bg-primary/5" : "") : "border-border bg-background hover:bg-muted/60"}`}>{opcion.id === "all" ? <LayoutGrid className="size-4 shrink-0" aria-hidden="true" /> : <LineaPaisaje nombre={opcion.label} color={opcion.color} className="h-3.5 w-7 shrink-0" />}<span className="truncate">{opcion.label}</span></button>;
-      })}
+    <h2 className="sr-only">{es ? "Mapa de paisajes" : "Landscape map"}</h2>
+    {estado === "error" && <Mensaje mensaje={es ? "No pudimos cargar los paisajes. Comprueba tu conexión e inténtalo nuevamente." : "We couldn't load the landscapes. Check your connection and try again."} onRetry={() => setIntento(x => x + 1)} />}
+    <div className="relative mx-auto w-full max-w-[620px]">
+      <img src="/images/informe-30/mapa-paisajes.webp" alt={es ? "Mapa de Bolivia con los paisajes de trabajo de Armonía" : "Map of Bolivia showing Armonía's landscapes"} width={703} height={812} className="h-auto w-full drop-shadow-xl" />
+      {conPunto.map(({ p, punto }) => (
+        <Link key={p.id_paisaje} to={enlace(p)} style={{ left: `${punto.x}%`, top: `${punto.y}%`, ...varsPaisaje(p.color) }}
+          className="group absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full border-2 border-[var(--paisaje)] bg-white/95 px-2 py-1 text-xs font-bold text-brand-deep shadow-lg transition-transform hover:z-10 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:py-1.5 sm:text-sm">
+          <LineaPaisaje nombre={p.titulo_es} color={p.color} className="h-3 w-6 shrink-0 sm:h-4 sm:w-8" />
+          <span className="max-w-[14rem] truncate max-sm:sr-only">{nombre(p)}</span>
+        </Link>
+      ))}
     </div>
-    {estado === "cargando" && <p role="status" className="mt-10 text-muted-foreground">{es ? "Cargando paisajes…" : "Loading landscapes…"}</p>}
-    {estado === "error" && <div className="mt-10"><Mensaje mensaje={es ? "No pudimos cargar los paisajes. Comprueba tu conexión e inténtalo nuevamente." : "We couldn't load the landscapes. Check your connection and try again."} onRetry={() => setIntento(x => x + 1)} /></div>}
-    {estado === "listo" && items.length === 0 && <div className="mt-10"><Mensaje mensaje={es ? "Todavía no hay paisajes publicados para mostrar." : "There are no landscapes available to display yet."} /></div>}
-    {estado === "listo" && items.length > 0 && visible.length === 0 && <div className="mt-6 rounded-2xl bg-muted p-8 text-center text-muted-foreground"><p>{es ? "No se encontraron paisajes." : "No landscapes found."}</p><Button variant="outline" className="mt-4" onClick={limpiar}>{es ? "Limpiar filtros" : "Clear filters"}</Button></div>}
-    {estado === "listo" && visible.length > 0 && <>
-      <div aria-label={es ? "Listado de paisajes" : "Landscape list"} className="mt-6 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible lg:auto-rows-[265px] lg:grid-cols-3">
-        {visible.map((item, index) => {
-          const color = /^#[0-9a-f]{6}$/i.test(item.color) ? item.color : "#2381C4";
-          const destacado = index === 0 && visible.length >= 3;
-          const unico = visible.length === 1;
-          return <Link key={item.id_paisaje} to={`/paisajes?paisaje=${encodeURIComponent(item.id_paisaje)}`} style={{ borderTopColor: color }} className={`group relative isolate flex min-h-[300px] w-[86%] max-w-[380px] shrink-0 snap-center flex-col justify-end overflow-hidden rounded-3xl border-t-4 bg-brand-deep text-white transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto sm:max-w-none lg:min-h-0 ${destacado ? "sm:col-span-2 lg:row-span-2" : unico ? "sm:col-span-2 lg:col-span-3 lg:row-span-2" : ""}`}>
-            <Imagen id={item.id_imagen_portada} alt={nombre(item)} className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#071c2b]/95 via-[#071c2b]/35 to-transparent" />
-            <div className="p-5 sm:p-6">
-              <LineaPaisaje nombre={nombre(item)} color={color} className="mb-2 h-6 w-24 drop-shadow-[0_1px_2px_rgba(0,0,0,.6)]" />
-              <h2 className="font-display text-2xl font-bold leading-tight text-white">{nombre(item)}</h2>
-              <p className="mt-2 max-w-md line-clamp-2 text-sm leading-relaxed text-white/95">{descripcion(item) || proximamente(es)}</p>
-              <span style={{ backgroundColor: color, color: textoSobre(color) }} className="mt-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-opacity group-hover:opacity-90">{es ? "Explorar paisaje" : "Explore landscape"}<ArrowRight className="size-4" /></span>
-            </div>
-          </Link>;
-        })}
-      </div>
-      {visible.length > 1 && <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground sm:hidden">{es ? "Desliza para ver más paisajes" : "Swipe to see more landscapes"}<ArrowRight className="size-4" /></p>}
-    </>}
+    {estado === "cargando" && <p role="status" className="mt-6 text-center text-muted-foreground">{es ? "Cargando paisajes…" : "Loading landscapes…"}</p>}
+    {estado === "listo" && items.length > 0 && <nav aria-label={es ? "Accesos a los paisajes" : "Landscape shortcuts"} className="mx-auto mt-8 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {items.map(p => (
+        <Link key={p.id_paisaje} to={enlace(p)} style={varsPaisaje(p.color)}
+          className="group flex min-h-16 items-center gap-3 rounded-2xl border border-border border-l-4 border-l-[var(--paisaje)] bg-background px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <LineaPaisaje nombre={p.titulo_es} color={p.color} className="h-5 w-10 shrink-0" />
+          <span className="min-w-0 flex-1 font-display text-base font-bold leading-tight text-[var(--paisaje-texto)]">{nombre(p)}</span>
+          <ArrowRight className="size-4 shrink-0 text-[var(--paisaje-texto)] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+        </Link>
+      ))}
+    </nav>}
   </div></section>;
 }
 
+/** Programas, Proyectos e Iniciativas anteriores del paisaje, cada grupo con su propio bloque. */
 function ProgramasAsociados({ programas }: { programas: ProgramaAsociado[] }) {
   const { lang } = useI18n();
   const es = lang === "es";
-  if (!programas.length) return null;
-  return <section id="programas" className="mt-12 scroll-mt-24 rounded-3xl bg-[var(--paisaje-suave)] p-5 sm:mt-16 sm:p-8">
-    <h2 className="border-l-4 border-[var(--paisaje)] pl-3 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">
-      {es ? "Programas de conservación de biodiversidad en Bolivia" : "Biodiversity conservation programs in Bolivia"}
-    </h2>
+  const grupos = agruparPorCategoria(programas);
+  if (!grupos.length) return null;
+  return <div id="programas" className="mt-12 scroll-mt-24 space-y-8 sm:mt-16">
+    {grupos.length > 1 && <nav aria-label={es ? "Contenido del paisaje" : "Landscape content"} className="flex flex-wrap gap-2">
+      {grupos.map(g => <a key={g.id} href={`#grupo-${g.id}`} className="rounded-full border border-[var(--paisaje)] px-4 py-1.5 text-sm font-semibold text-[var(--paisaje-texto)] hover:bg-[var(--paisaje-suave)]">{es ? g.es : g.en} <span className="opacity-70">({g.items.length})</span></a>)}
+    </nav>}
+    {grupos.map(g => <GrupoProgramas key={g.id} id={g.id} titulo={es ? g.es : g.en} programas={g.items} />)}
+  </div>;
+}
+
+function GrupoProgramas({ id, titulo, programas }: { id: string; titulo: string; programas: ProgramaAsociado[] }) {
+  const { lang } = useI18n();
+  const es = lang === "es";
+  return <section id={`grupo-${id}`} className="scroll-mt-24 rounded-3xl bg-[var(--paisaje-suave)] p-5 sm:p-8">
+    <h2 className="border-l-4 border-[var(--paisaje)] pl-3 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">{titulo}</h2>
     <div aria-label={es ? "Programas relacionados" : "Related programs"} className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible">
       {programas.map(programa => {
         const nombre = es ? programa.titulo_es : programa.titulo_en;
@@ -185,7 +173,7 @@ function ProgramasAsociados({ programas }: { programas: ProgramaAsociado[] }) {
         </article>;
       })}
     </div>
-    {programas.length > 1 && <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground sm:hidden">{es ? "Desliza para ver los programas" : "Swipe to see programs"}<ArrowRight className="size-4" /></p>}
+    {programas.length > 1 && <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground sm:hidden">{es ? "Desliza para ver más" : "Swipe to see more"}<ArrowRight className="size-4" /></p>}
   </section>;
 }
 

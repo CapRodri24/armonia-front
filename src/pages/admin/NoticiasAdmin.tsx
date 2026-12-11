@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { CATEGORIAS_PROGRAMA, categoriaDe } from "@/config/categoriasPrograma";
 import { ArrowDown, ArrowUp, Eye, ImagePlus, Loader2, Pencil, Plus, Save, Search, Trash2, X } from "lucide-react";
 import {
   eliminarNoticia,
@@ -406,10 +407,10 @@ export default function NoticiasAdmin() {
                   </label>
                   <p className="mt-2 text-xs text-muted-foreground">Aparecerá en Noticias → Redes sociales. Para otra red, crea otro registro.</p>
                 </> : <>
-                <Selector label="Filtrar programas por paisaje (opcional)" className="mt-4" value={paisajeForm} onChange={elegirPaisaje}
+                <Selector label="Filtrar programas y proyectos por paisaje (opcional)" className="mt-4" value={paisajeForm} onChange={elegirPaisaje}
                   options={[{ id: "", label: "Todos los paisajes", count: programas.length }, ...paisajes.map((p) => ({ ...p, count: programas.filter((x) => x.id_paisaje === p.id).length }))]} />
-                <Selector label="¿La noticia está vinculada a un programa?" className="mt-4" fieldId="programa-asociado" value={borrador.id_programa} onChange={(id_programa) => patch({ id_programa })}
-                  options={[{ id: "", label: "Publicación independiente (sin programa)" }, ...programas.filter((p) => !paisajeForm || p.id_paisaje === paisajeForm).map((p) => ({ id: p.id_programa, label: p.titulo_es, hint: p.paisaje_titulo_es, color: p.color }))]} />
+                <Selector label="¿La noticia está vinculada a un programa o proyecto?" className="mt-4" fieldId="programa-asociado" value={borrador.id_programa} onChange={(id_programa) => patch({ id_programa })}
+                  options={[{ id: "", label: "Publicación independiente (sin programa ni proyecto)" }, ...programas.filter((p) => !paisajeForm || p.id_paisaje === paisajeForm).map((p) => ({ id: p.id_programa, label: p.titulo_es, hint: `${p.paisaje_titulo_es} · ${CATEGORIAS_PROGRAMA.find((c) => c.id === categoriaDe(p.categoria))?.singularEs}`, color: p.color }))]} />
                 <p className="mt-2 text-xs text-muted-foreground">La asociación es opcional. Las noticias independientes también aparecen en Noticias.</p>
                 </>}
               </div>
