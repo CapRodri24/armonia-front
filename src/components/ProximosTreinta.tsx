@@ -2,12 +2,13 @@
 import { Link } from "react-router-dom";
 import { Bird, Trees, Users } from "lucide-react";
 
+// En el mismo orden que las columnas del banner.
 const FRANJAS = [
-  { id: 2, img: "franja-beni", es: "Pastizales del Beni", en: "Beni Grasslands", color: "#d9a514" },
-  { id: 3, img: "franja-yungas", es: "Yungas", en: "Yungas", color: "#2c7a3c" },
-  { id: 4, img: "franja-andes", es: "Andes Altos", en: "High Andes", color: "#1f6fbf" },
-  { id: 5, img: "franja-bosque-seco", es: "Valles Secos Interandinos", en: "Inter-Andean Dry Valleys", color: "#d0651c" },
-  { id: 6, img: "franja-amazonia", es: "Amazonía", en: "Amazon", color: "#6b8f2a" },
+  { id: 2, es: "Pastizales del Beni", en: "Beni Grasslands" },
+  { id: 3, es: "Yungas", en: "Yungas" },
+  { id: 4, es: "Andes Altos", en: "High Andes" },
+  { id: 5, es: "Bosques Secos Interandinos", en: "Inter-Andean Dry Forests" },
+  { id: 6, es: "Amazonía", en: "Amazonía" },
 ];
 
 export function ProximosTreinta({ es, corta = false }: { es: boolean; corta?: boolean }) {
@@ -24,16 +25,24 @@ export function ProximosTreinta({ es, corta = false }: { es: boolean; corta?: bo
           <p>{es ? "Treinta años de conservación nos han demostrado que proteger las aves de Bolivia requiere conservar los paisajes que las albergan y trabajar junto a las personas que los habitan." : "Thirty years of conservation have shown us that protecting Bolivia's birds means conserving the landscapes that shelter them and working alongside the people who live there."}</p>
           {!corta && <p>{es ? "El futuro de Armonía está en ampliar el alcance de las soluciones que hemos construido, fortalecer las alianzas que las hacen posibles y garantizar que sus resultados perduren en el tiempo." : "Armonía's future lies in scaling up the solutions we have built, strengthening the partnerships that make them possible and ensuring their results last over time."}</p>}
         </div>
-        <ul className="mt-8 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 [scrollbar-width:none] sm:grid sm:grid-cols-5 sm:overflow-visible">
-          {FRANJAS.map((f) => (
-            <li key={f.id} className="w-[44%] shrink-0 snap-start sm:w-auto">
-              <Link to={`/paisajes?paisaje=${f.id}`} className="group block text-center">
-                <img src={`/images/informe-30/${f.img}.webp`} alt="" loading="lazy" className="mx-auto aspect-square w-full object-contain transition-transform duration-300 motion-safe:group-hover:-translate-y-1" />
-                <span className="mt-2 block rounded-full px-3 py-1.5 text-sm font-bold text-white" style={{ backgroundColor: f.color }}>{es ? f.es : f.en}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* Banner «5 paisajes, 1 línea compartida»; cada columna enlaza a su paisaje. */}
+        <div className="relative mt-8 overflow-hidden rounded-xl">
+          <img
+            src={`/images/informe-30/cinco-paisajes-${es ? "es" : "en"}.webp`}
+            alt={es ? "5 paisajes, 1 línea compartida: Pastizales del Beni, Yungas, Andes Altos, Bosques Secos Interandinos y Amazonía." : "5 landscapes, 1 shared vision: Beni Grasslands, Yungas, High Andes, Inter-Andean Dry Forests and Amazonía."}
+            width={2000}
+            height={740}
+            loading="lazy"
+            className="block h-auto w-full"
+          />
+          <ul className="absolute inset-x-0 bottom-0 grid h-[55%] grid-cols-5">
+            {FRANJAS.map((f) => (
+              <li key={f.id}>
+                <Link to={`/paisajes?paisaje=${f.id}`} aria-label={es ? f.es : f.en} title={es ? f.es : f.en} className="block h-full w-full transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-white" />
+              </li>
+            ))}
+          </ul>
+        </div>
         {!corta && (
           <ol className="mt-6 grid grid-cols-3 border-t-4 border-primary pt-3 text-center text-sm text-brand-deep">
             <li><b className="block font-display text-lg">1996</b>{es ? "Nuestro origen" : "Our origin"}</li>
