@@ -11,12 +11,17 @@ import {
 import { AdminHeading, Notice, Empty, Gallery, field, primary, secondary, panel } from "./ui";
 import { AyudaEnlace, LogosEditor, PdfEditor, ResultadosEditor, VistaPreviaLogos, VistaPreviaPdf } from "./BloquesContenido";
 import { EditorTexto, estilosTextoEnriquecido } from "./EditorTexto";
-import { GrupoCifras, Resultados, leerResultados, segmentar } from "@/components/contenido/BloquesNarrativos";
+import { idsSegmento, useVistaSincronizada } from "./vistaSincronizada";
+import { GrupoCifras, Resultados, leerResultados, segmentar, type Segmento } from "@/components/contenido/BloquesNarrativos";
 import { EnlaceIncrustado, GrillaVideos } from "@/components/contenido/EnlaceIncrustado";
 import { sanitize, plain } from "./datos";
-import { ErrorBloque, esErrorRed, guardarPaisaje, traducirCamposPendientes, type BloqueLocal, type BorradorPaisaje } from "./guardado";
+import { ErrorBloque, esErrorRed, guardarPaisaje, traducirCamposPendientes, traducirHome, type BloqueLocal, type BorradorPaisaje } from "./guardado";
 import { conCopia, useProgreso, obtenerRegistro } from "./offline";
 import { confirmar } from "./Dialogo";
+import { SelectorColor } from "./SelectorColor";
+import { FondoPortada } from "@/components/contenido/SinFoto";
+import { LineaPaisaje } from "@/components/contenido/LineaPaisaje";
+import { LINEAS_GRAFICAS } from "@/config/lineasGraficas";
 import { AvisoProgreso, PanelPendientes } from "./Pendientes";
 
 type ErrorCampo = { mensaje: string; destino: string };
@@ -34,7 +39,7 @@ const tipos: { tipo: TipoBloquePaisaje; nombre: string }[] = [
   { tipo: "pdf", nombre: "PDF" },
 ];
 
-const vacio = (): BorradorLocal => ({ titulo_es: "", titulo_en: "", color: "#2381C4", bloques: [] });
+const vacio = (): BorradorLocal => ({ titulo_es: "", titulo_en: "", color: "#2381C4", bloques: [], portada: null, mostrar_home: false, linea_grafica: null, orden_home: 1 });
 let numeroLocal = 0;
 const idLocal = () => `bloque-${++numeroLocal}`;
 const crearBloque = (tipo: TipoBloquePaisaje): BloqueLocal => ({
@@ -50,7 +55,8 @@ function textoImagen(img: ImagenPaisaje | undefined) {
   return img?.archivo || "";
 }
 
-function ImagenEditor({ imagen, idioma, onChange, onRemove }: {
+function ImagenEditor({ imagen, onChange, onRemove, ayuda }: {
+  ayuda?: string;
   imagen: ImagenPaisaje | undefined;
   idioma: "es" | "en";
   onChange: (value: ImagenPaisaje) => void;
@@ -95,7 +101,7 @@ function ImagenEditor({ imagen, idioma, onChange, onRemove }: {
         </label>
         {imagen && <button type="button" className={`${secondary} text-red-700`} onClick={onRemove}>Quitar imagen</button>}
       </div>
-      <p className="text-xs text-muted-foreground">Tamaño recomendado: 1600 × 900 px (horizontal 16:9), JPG o WebP de menos de 1 MB. Otros tamaños también se muestran completos, sin recortes.</p>
+      <p className="text-xs text-muted-foreground">{ayuda ?? "Tamaño recomendado: 1600 × 900 px (horizontal 16:9), JPG o WebP de menos de 1 MB. Otros tamaños también se muestran completos, sin recortes."}</p>
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {imagen && <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-medium sm:col-span-2">Crédito fotográfico
@@ -106,25 +112,79 @@ function ImagenEditor({ imagen, idioma, onChange, onRemove }: {
   );
 }
 
+/** «Mostrar en el Home»: al activarlo hay que elegir una de las líneas gráficas definidas en el código. */
+function HomeEditor({ borrador, patch, enHome }: { borrador: BorradorLocal; patch: (p: Partial<BorradorLocal>) => void; enHome: PaisajeResumen[] }) {
+  const activo = borrador.mostrar_home === true;
+  return <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
+    <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold">
+      <input type="checkbox" className="size-5 accent-[#2381C4]" checked={activo} onChange={(e) => patch({ mostrar_home: e.target.checked,
+        // Al añadirlo se propone la última posición.
+        ...(e.target.checked && !enHome.some((i) => i.id_paisaje === borrador.id_paisaje) ? { orden_home: Math.max(0, ...enHome.map((i) => i.orden_home ?? 1)) + 1 } : {}) })} />Mostrar en el Home
+    </label>
+    {activo && <>
+      <fieldset data-field-id="linea-grafica" tabIndex={-1} className="rounded-lg focus-visible:outline-none">
+        <legend className="text-sm font-medium">Línea gráfica (obligatoria)</legend>
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {LINEAS_GRAFICAS.map((l) => <label key={l.id} className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-border bg-background p-3 text-center text-xs font-medium hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+            <input type="radio" name="linea-grafica" className="sr-only" checked={borrador.linea_grafica === l.id} onChange={() => patch({ linea_grafica: l.id })} />
+            <LineaPaisaje nombre="" linea={l.id} color={borrador.color} className="h-6 w-full max-w-[110px]" />{l.nombre}
+          </label>)}
+        </div>
+      </fieldset>
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_7rem]">
+        <label className="text-sm font-medium">Subtítulo (opcional)
+          <input className={field} maxLength={80} value={borrador.home_subtitulo_es || ""} onChange={(e) => patch({ home_subtitulo_es: e.target.value, home_subtitulo_en: "" })} placeholder="Sabanas y humedales" />
+        </label>
+        <label className="text-sm font-medium">Posición
+          <input type="number" min={1} max={99} data-field-id="posicion-home" className={field} value={borrador.orden_home || ""} onChange={(e) => patch({ orden_home: Math.min(99, Math.max(0, Math.trunc(Number(e.target.value)) || 0)) })} />
+        </label>
+      </div>
+      <label className="block text-sm font-medium">Texto corto (opcional)
+        <textarea rows={3} maxLength={320} className={field} value={borrador.home_texto_es || ""} onChange={(e) => patch({ home_texto_es: e.target.value, home_texto_en: "" })} placeholder="Si lo dejas vacío se usa el primer párrafo del paisaje." />
+      </label>
+    </>}
+    <p className="text-xs text-muted-foreground">{activo ? "El carrusel admite hasta 7 paisajes, ordenados por su posición." : "Sin marcar, el paisaje aparece en la página de Paisajes, pero no en el carrusel del inicio."}</p>
+  </div>;
+}
+
+/** Cómo queda la portada, que es también la diapositiva del inicio. */
+function PortadaPrevia({ borrador, idioma }: { borrador: BorradorLocal; idioma: "es" | "en" }) {
+  const titulo = (idioma === "es" ? borrador.titulo_es : borrador.titulo_en) || "Título";
+  const enHome = borrador.mostrar_home === true;
+  const texto = enHome && ((idioma === "es" ? borrador.home_texto_es : borrador.home_texto_en) || borrador.home_texto_es);
+  const subtitulo = enHome && ((idioma === "es" ? borrador.home_subtitulo_es : borrador.home_subtitulo_en) || borrador.home_subtitulo_es);
+  return <div>
+    <div className="relative isolate flex aspect-video flex-col justify-center overflow-hidden rounded-xl bg-brand-deep p-5 text-white">
+      <FondoPortada src={borrador.portada?.archivo} />
+      <h2 className="font-display text-2xl leading-tight text-white sm:text-3xl">{titulo}</h2>
+      {texto && <p className="mt-2 line-clamp-3 max-w-[75%] text-xs leading-relaxed text-white/85">{texto}</p>}
+      <LineaPaisaje nombre={borrador.titulo_es} linea={borrador.linea_grafica} color={borrador.color} sobreFoto className="mt-4 h-6 w-28" />
+      {subtitulo && <p className="mt-1.5 text-xs text-white/80">{subtitulo}</p>}
+    </div>
+    <p className="mt-2 text-xs text-muted-foreground">{enHome ? "Portada del paisaje y diapositiva del Home." : "Portada del paisaje. No se muestra en el Home."}</p>
+  </div>;
+}
+
 function VistaPrevia({ borrador, idioma }: { borrador: BorradorLocal; idioma: "es" | "en" }) {
+  const pintar = (seg: Segmento<BloqueLocal>) => {
+    if (seg.tipo === "cifras") return <GrupoCifras key={seg.items[0]?.localId} cifras={seg.items.map((c) => ({ valor: (idioma === "es" ? c.texto_es : c.texto_en) || c.texto_es || "", texto: (idioma === "es" ? c.pie_es : c.pie_en) || c.pie_es || "" }))} />;
+    if (seg.tipo === "videos") return <GrillaVideos key={seg.items[0]?.localId} ids={seg.ids} />;
+    const b = seg.item;
+    const texto = idioma === "es" ? b.texto_es : b.texto_en;
+    const pie = idioma === "es" ? b.pie_es : b.pie_en;
+    if (b.tipo === "subtitulo") return <h3 key={b.localId} className="font-display text-xl text-brand-deep">{texto}</h3>;
+    if (b.tipo === "parrafo") return <div key={b.localId} className={`whitespace-pre-wrap leading-relaxed text-black ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(texto || "") }} />;
+    if (b.tipo === "imagen") return <figure key={b.localId}>{textoImagen(b.imagen) && <img src={textoImagen(b.imagen)} alt="" className="w-full rounded-xl" />}{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
+    if (b.tipo === "carrusel") return <figure key={b.localId}><Gallery images={(b.imagenes || []).map((foto) => textoImagen(foto)).filter(Boolean)} />{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
+    if (b.tipo === "resultados") return <Resultados key={b.localId} titulo={pie || b.pie_es || "Resultados"} items={leerResultados(texto || b.texto_es)} />;
+    if (b.tipo === "logos") return <VistaPreviaLogos key={b.localId} imagenes={b.imagenes} />;
+    if (b.tipo === "pdf") return <VistaPreviaPdf key={b.localId} pdf={b.pdf} />;
+    return <EnlaceIncrustado key={b.localId} url={b.url} />;
+  };
   return (
     <div className="space-y-5 break-words">
-      <h2 className="font-display text-3xl text-brand-deep">{idioma === "es" ? borrador.titulo_es : borrador.titulo_en || "Título"}</h2>
-      {segmentar(borrador.bloques, (x) => x.tipo === "cifra", (x) => (x.tipo === "enlace" || x.tipo === "video") ? x.url : null).map((seg) => {
-        if (seg.tipo === "cifras") return <GrupoCifras key={seg.items[0]?.localId} cifras={seg.items.map((c) => ({ valor: (idioma === "es" ? c.texto_es : c.texto_en) || c.texto_es || "", texto: (idioma === "es" ? c.pie_es : c.pie_en) || c.pie_es || "" }))} />;
-        if (seg.tipo === "videos") return <GrillaVideos key={seg.items[0]?.localId} ids={seg.ids} />;
-        const b = seg.item;
-        const texto = idioma === "es" ? b.texto_es : b.texto_en;
-        const pie = idioma === "es" ? b.pie_es : b.pie_en;
-        if (b.tipo === "subtitulo") return <h3 key={b.localId} className="font-display text-xl text-brand-deep">{texto}</h3>;
-        if (b.tipo === "parrafo") return <div key={b.localId} className={`whitespace-pre-wrap leading-relaxed text-black ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(texto || "") }} />;
-        if (b.tipo === "imagen") return <figure key={b.localId}>{textoImagen(b.imagen) && <img src={textoImagen(b.imagen)} alt="" className="w-full rounded-xl" />}{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
-        if (b.tipo === "carrusel") return <figure key={b.localId}><Gallery images={(b.imagenes || []).map((foto) => textoImagen(foto)).filter(Boolean)} />{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
-        if (b.tipo === "resultados") return <Resultados key={b.localId} titulo={pie || b.pie_es || "Resultados"} items={leerResultados(texto || b.texto_es)} />;
-        if (b.tipo === "logos") return <VistaPreviaLogos key={b.localId} imagenes={b.imagenes} />;
-        if (b.tipo === "pdf") return <VistaPreviaPdf key={b.localId} pdf={b.pdf} />;
-        return <EnlaceIncrustado key={b.localId} url={b.url} />;
-      })}
+      <PortadaPrevia borrador={borrador} idioma={idioma} />
+      {segmentar(borrador.bloques, (x) => x.tipo === "cifra", (x) => (x.tipo === "enlace" || x.tipo === "video") ? x.url : null).map((seg) => <div key={idsSegmento(seg)} data-previa={idsSegmento(seg)} className="rounded-lg outline-2 outline-offset-8 outline-transparent transition-[outline-color] data-[activa]:outline-primary/30">{pintar(seg)}</div>)}
     </div>
   );
 }
@@ -140,6 +200,7 @@ export default function PaisajesAdmin() {
   const [success, setSuccess] = useState("");
   const [fotoError, setFotoError] = useState("");
   const progreso = useProgreso<BorradorLocal>("paisajes", borrador);
+  const { formulario, vista } = useVistaSincronizada(borrador !== null);
   const editando = useRef(false);
   editando.current = borrador !== null;
 
@@ -221,6 +282,9 @@ export default function PaisajesAdmin() {
   }
   function validar(b: BorradorLocal): ErrorCampo | null {
     if (!b.titulo_es.trim()) return { mensaje: "Debes completar el título en español.", destino: "titulo-es" };
+    if (b.mostrar_home && !LINEAS_GRAFICAS.some((l) => l.id === b.linea_grafica)) return { mensaje: "Elige la línea gráfica para mostrar el paisaje en el Home.", destino: "linea-grafica" };
+    if (b.mostrar_home && !b.portada?.archivo && !b.portada?.id_imagen) return { mensaje: "Sube la foto de portada para mostrar el paisaje en el Home.", destino: "portada" };
+    if (b.mostrar_home && !b.orden_home) return { mensaje: "Escribe la posición del paisaje en el Home.", destino: "posicion-home" };
     for (const bloque of b.bloques) {
       if (bloque.tipo === "resultados" && !leerResultados(bloque.texto_es).length)
         return { mensaje: "Escribe al menos un resultado.", destino: `bloque-${bloque.localId}` };
@@ -285,7 +349,7 @@ export default function PaisajesAdmin() {
     setBusy(true);
     setError("");
     try {
-      const traducido = await traducirCamposPendientes(borrador);
+      const traducido = { ...await traducirCamposPendientes(borrador), ...await traducirHome(borrador) };
       setBorrador(traducido);
       setIdioma("en");
     } catch (e) {
@@ -342,8 +406,8 @@ export default function PaisajesAdmin() {
       <Notice error={error} success={success} />
       {!borrador && <PanelPendientes modulo="paisajes" ocupado={busy} onContinuar={(clave) => { void continuar(clave); }} onSubido={() => { if (!editando.current) { setSuccess("Se subió el contenido que estaba pendiente."); void cargar(); } }} />}
       {borrador ? (
-        <div className="grid items-start gap-5 xl:grid-cols-2">
-          <form className={`${panel} space-y-5`} onSubmit={guardar}>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <form ref={formulario} className={`${panel} min-w-0 space-y-5`} onSubmit={guardar}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-xl text-brand-deep">{borrador.id_paisaje ? "Editar paisaje" : "Nuevo paisaje"}</h2>
               <button type="button" className={secondary} onClick={() => { void cerrar(); }} disabled={busy}><X className="size-4" />Cerrar</button>
@@ -354,9 +418,13 @@ export default function PaisajesAdmin() {
                   <input required data-field-id="titulo-es" className={field} value={borrador.titulo_es} onChange={(e) => patch({ titulo_es: e.target.value, titulo_en: "" })} />
                 </label>
               </div>
-              <label className="flex items-center gap-3 text-sm font-semibold">Color del paisaje
-                <input type="color" className="h-10 w-20 rounded-lg border border-border" value={borrador.color} onChange={(e) => patch({ color: e.target.value })} />
-              </label>
+              <SelectorColor value={borrador.color} onChange={(color) => patch({ color })} />
+              <div data-field-id="portada" tabIndex={-1} className="space-y-2 rounded-xl focus-visible:outline-none">
+                <p className="text-sm font-semibold">Foto de portada {borrador.mostrar_home ? "(obligatoria para el Home)" : "(opcional)"}</p>
+                <ImagenEditor idioma="es" imagen={borrador.portada ?? undefined} onChange={(portada) => patch({ portada })} onRemove={() => patch({ portada: null })}
+                  ayuda="Se usa en la página del paisaje y en su diapositiva del inicio. Recomendado: 1920 × 1080 px, horizontal, con lo importante a la derecha porque el título va a la izquierda. Es obligatoria para mostrar el paisaje en el Home; si no, puede quedar vacía y se muestra la imagen por defecto con el logo." />
+              </div>
+              <HomeEditor borrador={borrador} patch={patch} enHome={items.filter((i) => i.mostrar_home)} />
               <p className="text-xs text-muted-foreground">Escribe todo en español. El inglés se traduce automáticamente al guardar; puedes revisarlo con el botón English de la vista previa.</p>
               {borrador.bloques.map((b, i) => (
                 <div key={b.localId} data-field-id={`bloque-${b.localId}`} tabIndex={-1} className="space-y-3 rounded-xl border border-border bg-muted/20 p-3">
@@ -421,14 +489,15 @@ export default function PaisajesAdmin() {
               <button type="submit" className={`${primary} w-full`} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{busy ? "Guardando…" : "Guardar paisaje"}</button>
             </fieldset>
           </form>
-          <div className={`${panel} xl:sticky xl:top-20`}>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+          <div className={`${panel} flex min-w-0 flex-col !pb-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)]`}>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <span className="flex items-center gap-2 text-xs font-semibold uppercase text-primary"><Eye className="size-4" />Vista previa · {idioma.toUpperCase()}</span>
               <div className="flex gap-1 rounded-lg bg-muted/40 p-1">
                 {(["es", "en"] as const).map((value) => <button key={value} type="button" className={`rounded-md px-3 py-1 text-xs font-semibold ${idioma === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`} onClick={() => { void cambiarIdioma(value); }} disabled={busy}>{value === "es" ? "Español" : "English"}</button>)}
               </div>
             </div>
-            <VistaPrevia borrador={borrador} idioma={idioma} />
+            {/* Con desplazamiento propio: sigue al bloque que se está editando. */}
+            <div ref={vista} className="min-h-0 flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin] lg:pb-[60dvh]"><VistaPrevia borrador={borrador} idioma={idioma} /></div>
           </div>
         </div>
       ) : <>
@@ -439,7 +508,7 @@ export default function PaisajesAdmin() {
         {loading ? <p className="text-sm text-muted-foreground">Cargando paisajes…</p> : filtrados.length === 0 ? <Empty text="No hay paisajes para mostrar." /> :
           <div className="grid gap-4 lg:grid-cols-2">{filtrados.map((item) => <article key={item.id_paisaje} className="rounded-2xl border border-border bg-background p-5 shadow-sm">
             <div className="flex items-start gap-3"><span className="mt-1 size-4 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
-              <div><h3 className="font-display text-xl text-brand-deep">{item.titulo_es}</h3><p className="text-sm text-muted-foreground">{item.titulo_en}</p><p className="mt-2 text-xs text-muted-foreground">{item.cantidad_bloques} bloques · {item.fecha_publicacion.replace("T", " ")}</p></div>
+              <div><h3 className="font-display text-xl text-brand-deep">{item.titulo_es}</h3><p className="text-sm text-muted-foreground">{item.titulo_en}</p><p className="mt-2 text-xs text-muted-foreground">{item.cantidad_bloques} bloques · {item.fecha_publicacion.replace("T", " ")}</p>{item.mostrar_home && <p className="mt-2 w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">En el Home · posición {item.orden_home}</p>}</div>
             </div>
             <div className="mt-5 flex justify-end gap-2 border-t border-border pt-3">
               <button type="button" className={secondary} disabled={busy} onClick={() => { void editar(item.id_paisaje); }}><Pencil className="size-4" />Editar</button>

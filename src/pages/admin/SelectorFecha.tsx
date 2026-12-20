@@ -8,13 +8,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 const aFecha = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y ?? 2000, (m ?? 1) - 1, d ?? 1); };
 const aIso = (f: Date) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}`;
 
-export function SelectorFecha({ valor, onChange, placeholder = "Sin fecha", minimo, etiqueta }: {
+export function SelectorFecha({ valor, onChange, placeholder = "Sin fecha", minimo, etiqueta, desdeAnio = 2020 }: {
   valor: string | null;
   onChange: (iso: string | null) => void;
   placeholder?: string;
   /** No se pueden elegir días anteriores a esta fecha (YYYY-MM-DD). */
   minimo?: string | null | undefined;
   etiqueta: string;
+  /** Primer año que ofrece el calendario. */
+  desdeAnio?: number;
 }) {
   const [abierto, setAbierto] = useState(false);
   const fecha = valor ? aFecha(valor) : undefined;
@@ -38,7 +40,7 @@ export function SelectorFecha({ valor, onChange, placeholder = "Sin fecha", mini
           {...(minimo ? { disabled: { before: aFecha(minimo) } } : {})}
           onSelect={(d) => { onChange(d ? aIso(d) : null); setAbierto(false); }}
           captionLayout="dropdown"
-          startMonth={new Date(2020, 0)}
+          startMonth={new Date(desdeAnio, 0)}
           endMonth={new Date(new Date().getFullYear() + 5, 11)}
           className="[--cell-size:2.4rem]"
         />

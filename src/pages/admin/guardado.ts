@@ -101,9 +101,24 @@ export async function guardarPrograma(b: BorradorPrograma, clave: string): Promi
   else await crearPrograma({ ...datos, clave_cliente: clave });
 }
 
+/** Textos del inicio en ambos idiomas; solo traduce lo que falta. */
+export async function traducirHome(b: BorradorPaisaje) {
+  const subtitulo = b.home_subtitulo_es?.trim() || "", texto = b.home_texto_es?.trim() || "";
+  const en = { subtitulo: subtitulo ? b.home_subtitulo_en?.trim() || "" : "", texto: texto ? b.home_texto_en?.trim() || "" : "" };
+  if ((subtitulo && !en.subtitulo) || (texto && !en.texto)) await withTranslator(async (traducir) => {
+    if (subtitulo && !en.subtitulo) en.subtitulo = await traducir(subtitulo);
+    if (texto && !en.texto) en.texto = await traducir(texto);
+  });
+  return { home_subtitulo_es: subtitulo, home_subtitulo_en: en.subtitulo, home_texto_es: texto, home_texto_en: en.texto };
+}
+
 export async function guardarPaisaje(b: BorradorPaisaje, clave: string): Promise<void> {
   const t = await preparar(b);
   const datos: PaisajeEntrada = { titulo_es: t.titulo_es, titulo_en: t.titulo_en, color: t.color, bloques: sinLocal(t.bloques) };
+  // Un borrador anterior a estos campos no los envía y el servidor conserva los que tenga.
+  if (b.mostrar_home !== undefined) Object.assign(datos, {
+    mostrar_home: b.mostrar_home, linea_grafica: b.linea_grafica || null, orden_home: b.orden_home || 1, portada: b.portada ?? null, ...await traducirHome(b),
+  });
   if (b.id_paisaje) await actualizarPaisaje(b.id_paisaje, datos);
   else await crearPaisaje({ ...datos, clave_cliente: clave });
 }

@@ -6,36 +6,24 @@ import { Button } from "@/components/ui/button";
 import { SectionShortcut } from "@/components/SectionView";
 import { Noticias } from "./noticias";
 import { ProximosTreinta } from "@/components/ProximosTreinta";
-import { listarPaisajesPublicos, type PaisajePublicoResumen } from "@/api/paisajesPublicosApi";
+import { imagenPaisajeUrl, listarPaisajesPublicos, type PaisajePublicoResumen } from "@/api/paisajesPublicosApi";
+import { trazoLinea } from "@/config/lineasGraficas";
+import { colorSobreFoto } from "@/components/contenido/LineaPaisaje";
 import { obtenerIndicadores, type IndicadoresGestion } from "@/api/indicadoresApi";
 import { CarruselAves } from "@/components/CarruselAves";
 import { MultimediaYoutube } from "@/components/MultimediaYoutube";
 
 const SLIDE_DURATION = 7500;
 const SLIDE_TRANSITION = 1200;
-const SLIDE_COUNT = 6;
-const SLIDE_KEYWORDS: Record<string, string[]> = {
-  beni: ["beni", "pastizal"],
-  yungas: ["yunga"],
-  andes: ["andes"],
-  seco: ["seco", "interandino"],
-  amazonia: ["amazon"],
-  nacional: ["programas clave", "nacional"],
-};
-/**
- * Geometrías territoriales de la identidad visual de Armonía: cada paisaje tiene su trazo y color.
- * Se dibujan en un lienzo de 120 × 24 y la diapositiva activa las va trazando según avanza.
- */
-const LANDSCAPE_GEOMETRY: Record<string, { color: string; d: string }> = {
-  beni: { color: "#E7B91F", d: "M3 15 C14 10 24 10 34 13 C44 16 52 17 62 14 C72 11 80 9 90 12 C100 15 110 15 117 12" },
-  yungas: { color: "#6DA83A", d: "M3 19 C16 17 26 6 44 5 C60 4 66 14 76 17 C88 20 104 17 117 19" },
-  andes: { color: "#2A86D6", d: "M3 21 L30 10 L42 16 L62 3 L82 16 L92 11 L117 21" },
-  seco: { color: "#D2602E", d: "M3 20 L16 20 L23 14 L43 14 L51 5 L73 5 L79 12 L95 12 L100 17 L117 17" },
-  amazonia: { color: "#8DAA2C", d: "M3 20 C12 12 38 14 54 14 C70 14 76 7 64 5 C55 4 57 1 70 1 C88 1 106 4 117 9" },
-  // Impacto Nacional: arco amplio y suave, como en el Informe de 30 años.
-  nacional: { color: "#3B8FE0", d: "M3 17 C28 7 92 7 117 17" },
-};
-const normalizeText = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Copia de los paisajes del inicio en el navegador: en las siguientes visitas el carrusel sale completo de entrada. */
+const COPIA_HOME = "armonia-home-paisajes";
+const delHome = (data: PaisajePublicoResumen[]) => data.filter((p) => p.mostrar_home).sort((a, b) => (a.orden_home ?? 1) - (b.orden_home ?? 1) || Number(a.id_paisaje) - Number(b.id_paisaje));
+function leerCopia(): PaisajePublicoResumen[] {
+  try { const d: unknown = JSON.parse(localStorage.getItem(COPIA_HOME) || "[]"); return Array.isArray(d) ? d as PaisajePublicoResumen[] : []; } catch { return []; }
+}
+const textoSimple = (html: string | null | undefined) => new DOMParser().parseFromString(html || "", "text/html").body.textContent?.trim() || "";
+const ICONOS: Record<string, typeof Trees> = { beni: Feather, andes: Mountain, seco: Bird, nacional: Globe };
+type Diapositiva = { id: string; linea: string; color: string; image: string | null; kicker: string; title: string; description: string; subtitle: string; to: string };
 let hasShownPreloader = false;
 
 function Preloader({ exiting }: { exiting: boolean }) {
@@ -77,81 +65,41 @@ function Hero({ ready }: { ready: boolean }) {
   const touchStartRef = useRef<number | null>(null);
   const progressRefs = useRef<(SVGPathElement | null)[]>([]);
   const transitionTimerRef = useRef<number | null>(null);
-  const [landscapes, setLandscapes] = useState<PaisajePublicoResumen[]>([]);
+  const [paisajes, setPaisajes] = useState<PaisajePublicoResumen[]>(leerCopia);
+  const [primeraLista, setPrimeraLista] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
-    listarPaisajesPublicos(controller.signal).then(setLandscapes).catch(() => undefined);
+    listarPaisajesPublicos(controller.signal).then((data) => {
+      const elegidos = delHome(data);
+      setPaisajes(elegidos);
+      try { localStorage.setItem(COPIA_HOME, JSON.stringify(elegidos)); } catch { /* sin almacenamiento */ }
+    }).catch(() => undefined);
     return () => controller.abort();
   }, []);
-  // Enlace a la página del paisaje, donde se ven sus programas. Si no existe, abre el listado.
-  const landscapeLink = (slideId: string) => {
-    const keywords = SLIDE_KEYWORDS[slideId] ?? [];
-    const match = landscapes.find((p) => keywords.some((k) => normalizeText(`${p.titulo_es} ${p.titulo_en}`).includes(k)));
-    return match ? `/paisajes?paisaje=${encodeURIComponent(match.id_paisaje)}` : "/paisajes";
-  };
-  const slides = [
-    {
-      id: "beni", image: "/images/home/1.webp", icon: Feather,
-      kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
-      title: es ? ["Pastizales del Beni"] : ["Beni Grasslands"],
-      description: t<string>("landscapes.items.beni.text"),
-      primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("beni"), internal: true },
-      tab: t<string>("landscapes.items.beni.name"),
-      subtitle: es ? "Sabanas y humedales" : "Savannas and wetlands",
-
-    },
-    {
-      id: "yungas", image: "/images/home/2.webp", icon: Trees,
-      kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
-      title: es ? ["Yungas"] : ["Yungas"],
-      description: t<string>("landscapes.items.yungas.text"),
-      primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("yungas"), internal: true },
-      tab: t<string>("landscapes.items.yungas.name"),
-      subtitle: es ? "Bosques nublados" : "Cloud forests",
-
-    },
-    {
-      id: "andes", image: "/images/home/3.webp", icon: Mountain,
-      kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
-      title: es ? ["Andes Altos"] : ["High Andes"],
-      description: t<string>("landscapes.items.andes.text"),
-      primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("andes"), internal: true },
-      tab: t<string>("landscapes.items.andes.name"),
-      subtitle: es ? "Montañas y fuentes de agua" : "Mountains and water sources",
-
-    },
-    {
-      id: "seco", image: "/images/home/4.webp", icon: Bird,
-      kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
-      title: es ? ["Bosque Seco", "Interandino"] : ["Inter-Andean", "Dry Forest"],
-      description: t<string>("landscapes.items.seco.text"),
-      primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("seco"), internal: true },
-      tab: t<string>("landscapes.items.seco.name"),
-      subtitle: es ? "Valles secos y cañones" : "Dry valleys and canyons",
-
-    },
-    {
-      id: "amazonia", image: "/images/home/5.webp", icon: Trees,
-      kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
-      title: es ? ["Amazonía"] : ["Amazon"],
-      description: t<string>("landscapes.items.amazonia.text"),
-      primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("amazonia"), internal: true },
-      tab: t<string>("landscapes.items.amazonia.name"),
-      subtitle: es ? "Bosques tropicales y ríos" : "Tropical forests and rivers",
-
-    },
-    {
-      id: "nacional", image: "/images/home/6.webp", icon: Globe,
-      kicker: es ? "Alcance nacional" : "Nationwide reach",
-      title: es ? ["Impacto Nacional"] : ["National Impact"],
-      description: es
-        ? "Armonía lideró la identificación de las 97 Áreas Clave para la Biodiversidad de Bolivia y, junto a comunidades y gobiernos, impulsa áreas protegidas subnacionales y campañas contra el tráfico de fauna para ampliar el impacto más allá de los cinco paisajes."
-        : "Armonía led the identification of Bolivia's 97 Key Biodiversity Areas and, with communities and governments, promotes subnational protected areas and campaigns against wildlife trafficking to extend its impact beyond the five landscapes.",
-      primary: { label: es ? "Conoce más" : "Learn more", to: landscapeLink("nacional"), internal: true },
-      tab: es ? "Impacto Nacional" : "National Impact",
-      subtitle: es ? "Áreas clave para la biodiversidad" : "Key Biodiversity Areas",
-    },
-  ];
+  // Los paisajes con «Mostrar en el Home» en la administración.
+  const deAdministracion = paisajes.map((p): Diapositiva => ({
+    id: p.id_paisaje, linea: p.linea_grafica || "", color: p.color,
+    image: imagenPaisajeUrl(p.id_portada),
+    kicker: p.linea_grafica === "nacional" ? (es ? "Alcance nacional" : "Nationwide reach") : (es ? "Paisajes de Bolivia" : "Landscapes of Bolivia"),
+    title: es ? p.titulo_es : p.titulo_en,
+    description: (es ? p.home_texto_es : p.home_texto_en) || textoSimple(es ? p.descripcion_es : p.descripcion_en),
+    subtitle: (es ? p.home_subtitulo_es : p.home_subtitulo_en) || "",
+    to: `/paisajes?paisaje=${encodeURIComponent(p.id_paisaje)}`,
+  }));
+  // Respaldo mientras responde el servidor (primera visita) o si no responde: solo textos, las fotos salen siempre de la administración.
+  const respaldo = ([
+    ["beni", "#F0BC08", "Sabanas y humedales", "Savannas and wetlands"], ["yungas", "#60A026", "Bosques nublados", "Cloud forests"],
+    ["andes", "#0A7BC8", "Montañas y fuentes de agua", "Mountains and water sources"], ["seco", "#CC6230", "Valles secos y cañones", "Dry valleys and canyons"],
+    ["amazonia", "#7C8C18", "Bosques tropicales y ríos", "Tropical forests and rivers"],
+  ] as const).map(([linea, color, subEs, subEn]): Diapositiva => ({
+    id: linea, linea, color, image: null, kicker: es ? "Paisajes de Bolivia" : "Landscapes of Bolivia",
+    title: t<string>(`landscapes.items.${linea}.name`), description: t<string>(`landscapes.items.${linea}.text`), subtitle: es ? subEs : subEn, to: "/paisajes",
+  }));
+  const slides = deAdministracion.length ? deAdministracion : respaldo;
+  const totalRef = useRef(slides.length);
+  totalRef.current = slides.length;
+  // Si cambia la lista y la diapositiva actual ya no existe, se vuelve a la primera.
+  useEffect(() => { if (activeRef.current >= slides.length) { activeRef.current = 0; setActive(0); setLeaving(null); } }, [slides.length]);
 
   const resetProgress = useCallback(() => {
     elapsedRef.current = 0;
@@ -159,7 +107,7 @@ function Hero({ ready }: { ready: boolean }) {
   }, []);
 
   const goTo = useCallback((index: number) => {
-    const next = (index + SLIDE_COUNT) % SLIDE_COUNT;
+    const next = (index + totalRef.current) % totalRef.current;
     if (next === activeRef.current || transitioningRef.current) return;
     transitioningRef.current = true;
     setLeaving(activeRef.current);
@@ -228,16 +176,18 @@ function Hero({ ready }: { ready: boolean }) {
       }}
       onTouchCancel={() => { touchStartRef.current = null; }}>
       {slides.map((slide, index) => {
-        const Icon = slide.icon;
+        const Icon = ICONOS[slide.linea] ?? Trees;
         const isActive = ready && index === active;
         const isLeaving = index === leaving;
         const fadeClass = `transition-[opacity,translate] duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none ${isActive ? "translate-y-0 opacity-100" : "translate-y-[26px] opacity-0"}`;
         return (
           <article key={slide.id} id={`hero-slide-${index}`} aria-hidden={!isActive}
-            aria-roledescription={es ? "Diapositiva" : "Slide"} aria-label={`${index + 1} / ${SLIDE_COUNT}`}
+            aria-roledescription={es ? "Diapositiva" : "Slide"} aria-label={`${index + 1} / ${slides.length}`}
             className={`absolute inset-0 overflow-hidden transition-[clip-path] duration-[1100ms] ease-[cubic-bezier(.77,0,.18,1)] motion-reduce:transition-none ${isActive ? "visible z-20 [clip-path:inset(0)]" : isLeaving ? "visible z-10 pointer-events-none [clip-path:inset(0)]" : "invisible z-0 pointer-events-none [clip-path:inset(0_0_0_100%)]"}`}>
-            <img src={slide.image} alt="" width={1920} height={1088} fetchPriority={index === 0 ? "high" : "auto"} loading="eager"
-              className={`absolute -inset-[2%] h-[104%] w-[104%] max-w-none object-cover object-center transition-transform duration-[9000ms] ease-linear motion-reduce:transition-none ${isActive ? "scale-100" : "scale-[1.14]"}`} />
+            {/* Las demás fotos se piden cuando la primera ya cargó, para que esta aparezca antes. */}
+            {slide.image && (index === 0 || primeraLista) && <img src={slide.image} alt="" width={1920} height={1088} fetchPriority={index === 0 ? "high" : "auto"} loading="eager"
+              onLoad={() => setPrimeraLista(true)} onError={() => setPrimeraLista(true)}
+              className={`absolute -inset-[2%] h-[104%] w-[104%] max-w-none object-cover object-center transition-transform duration-[9000ms] ease-linear motion-reduce:transition-none ${isActive ? "scale-100" : "scale-[1.14]"}`} />}
             <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(5,15,25,.88)_0%,rgba(5,15,25,.60)_45%,rgba(5,15,25,.10)_100%)] max-sm:bg-[linear-gradient(90deg,rgba(5,15,25,.80),rgba(5,15,25,.36))]" />
             <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(0deg,rgba(5,15,25,.85)_0%,transparent_45%)] max-sm:bg-[linear-gradient(0deg,rgba(5,15,25,.85)_0%,transparent_55%)]" />
             {/* El header fijo se superpone a la imagen, no al contenido. */}
@@ -254,16 +204,14 @@ function Hero({ ready }: { ready: boolean }) {
                   )}
                 </div>
                 <h1 className="mt-6 max-w-5xl font-display font-medium text-[clamp(2.2rem,5.2vw,5.6rem)] leading-[1.05] tracking-tight text-white">
-                  {slide.title.map((line, lineIndex) => (
-                    <span key={lineIndex} className="block overflow-hidden pb-[0.08em]">
-                      <span className={`block transition-transform duration-1000 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none motion-reduce:delay-0 ${isActive ? "translate-y-0" : "translate-y-[115%]"} ${isActive ? lineIndex === 0 ? "delay-[400ms]" : "delay-[550ms]" : "delay-0"}`}>{line}</span>
-                    </span>
-                  ))}
+                  <span className="block overflow-hidden pb-[0.08em]">
+                    <span className={`block transition-transform duration-1000 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:transition-none motion-reduce:delay-0 ${isActive ? "translate-y-0 delay-[400ms]" : "translate-y-[115%] delay-0"}`}>{slide.title}</span>
+                  </span>
                 </h1>
-                <p className={`mt-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg ${fadeClass} ${isActive ? "delay-[750ms]" : "delay-0"} motion-reduce:delay-0`}>{slide.description}</p>
+                <p className={`mt-6 line-clamp-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg ${fadeClass} ${isActive ? "delay-[750ms]" : "delay-0"} motion-reduce:delay-0`}>{slide.description}</p>
                 <div className={`mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap ${fadeClass} ${isActive ? "delay-[950ms]" : "delay-0"} motion-reduce:delay-0`}>
                   <Button asChild size="lg" variant="hero">
-                    {slide.primary.internal ? <Link to={slide.primary.to} tabIndex={isActive ? 0 : -1} aria-label={`${slide.primary.label}: ${slide.tab}`}>{slide.primary.label}<ArrowRight className="size-5" /></Link> : <a href={slide.primary.to} tabIndex={isActive ? 0 : -1}>{slide.primary.label}<ArrowRight className="size-5" /></a>}
+                    <Link to={slide.to} tabIndex={isActive ? 0 : -1} aria-label={`${es ? "Conoce más" : "Learn more"}: ${slide.title}`}>{es ? "Conoce más" : "Learn more"}<ArrowRight className="size-5" /></Link>
                   </Button>
                 </div>
               </div>
@@ -278,21 +226,24 @@ function Hero({ ready }: { ready: boolean }) {
       <div className="absolute inset-x-0 bottom-0 z-30 pb-[30px] max-[900px]:pb-6 max-md:pb-[calc(8.5rem+env(safe-area-inset-bottom,0px))]">
         <div className="container-site flex items-end gap-7">
           <div role="group" aria-label={es ? "Seleccionar diapositiva" : "Select slide"} className="flex min-w-0 flex-1 gap-[22px] max-[900px]:gap-3.5 max-sm:gap-1.5">
-            {slides.map((slide, index) => (
+            {slides.map((slide, index) => {
+              const trazo = trazoLinea(slide.linea, slide.title), tono = colorSobreFoto(slide.color);
+              return (
               <button key={slide.id} type="button" disabled={!ready} aria-pressed={active === index} aria-controls={`hero-slide-${index}`} onClick={() => goTo(index)}
                 className={`group relative min-w-0 flex-1 cursor-pointer text-left transition-colors duration-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light ${active === index ? "text-white" : "text-white/55"}`}>
                 {/* Geometría del paisaje: el trazo tenue es la guía y el trazo de color marca el avance. */}
                 <svg aria-hidden="true" viewBox="0 0 120 24" fill="none" strokeLinecap="round" strokeLinejoin="round"
                   className="mx-auto mb-2 block h-auto w-full max-w-[150px] overflow-visible sm:mx-0 sm:mb-3">
-                  <path d={LANDSCAPE_GEOMETRY[slide.id]?.d} stroke={LANDSCAPE_GEOMETRY[slide.id]?.color} strokeWidth="3" strokeOpacity={active === index ? 0.5 : 0.45}
+                  <path d={trazo} stroke={tono} strokeWidth="3" strokeOpacity={active === index ? 0.5 : 0.45}
                     className="transition-[stroke-opacity] duration-300 group-hover:[stroke-opacity:.75]" />
-                  <path ref={(element) => { progressRefs.current[index] = element; }} d={LANDSCAPE_GEOMETRY[slide.id]?.d} stroke={LANDSCAPE_GEOMETRY[slide.id]?.color} strokeWidth="3.6"
-                    pathLength={1} strokeDasharray="1 1" strokeOpacity={active === index ? 1 : 0} style={{ strokeDashoffset: 1, filter: `drop-shadow(0 0 4px ${LANDSCAPE_GEOMETRY[slide.id]?.color ?? "#fff"}88)` }} />
+                  <path ref={(element) => { progressRefs.current[index] = element; }} d={trazo} stroke={tono} strokeWidth="3.6"
+                    pathLength={1} strokeDasharray="1 1" strokeOpacity={active === index ? 1 : 0} style={{ strokeDashoffset: 1, filter: `drop-shadow(0 0 4px ${tono})` }} />
                 </svg>
-                <span className="block font-display text-center text-[10px] font-medium leading-tight sm:text-left sm:text-lg">{slide.tab}</span>
+                <span className="block font-display text-center text-[10px] font-medium leading-tight sm:text-left sm:text-lg">{slide.title}</span>
                 <span className="mt-1 block text-xs opacity-80 sm:text-sm max-[900px]:hidden">{slide.subtitle}</span>
               </button>
-            ))}
+              );
+            })}
           </div>
           <div className="flex gap-2.5 max-[900px]:hidden">
             <button type="button" disabled={!ready} onClick={() => goTo(active - 1)} aria-label={es ? "Anterior" : "Previous"} className="grid size-[50px] place-items-center rounded-full border-[1.5px] border-white/35 bg-white/6 text-white backdrop-blur-sm transition-all duration-350 ease-[cubic-bezier(.16,1,.3,1)] hover:scale-[1.08] hover:border-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light motion-reduce:transition-none"><ChevronLeft className="size-5" /></button>

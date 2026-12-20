@@ -14,7 +14,8 @@ import { type ImagenPaisaje, type TipoBloquePaisaje } from "@/api/paisajesApi";
 import { AdminHeading, Notice, Empty, Gallery, field, primary, secondary, panel } from "./ui";
 import { AyudaEnlace, LogosEditor, PdfEditor, ResultadosEditor, VistaPreviaLogos, VistaPreviaPdf } from "./BloquesContenido";
 import { EditorTexto, estilosTextoEnriquecido } from "./EditorTexto";
-import { GrupoCifras, LineaTiempo, Resultados, leerHitos, leerResultados, segmentar } from "@/components/contenido/BloquesNarrativos";
+import { idsSegmento, useVistaSincronizada } from "./vistaSincronizada";
+import { GrupoCifras, LineaTiempo, Resultados, leerHitos, leerResultados, segmentar, type Segmento } from "@/components/contenido/BloquesNarrativos";
 import { EnlaceIncrustado, GrillaVideos } from "@/components/contenido/EnlaceIncrustado";
 import { sanitize, plain } from "./datos";
 import { ErrorBloque, esErrorRed, guardarNoticia, traducirCamposPendientes, type BloqueLocal, type BorradorNoticia } from "./guardado";
@@ -120,25 +121,26 @@ function VistaPrevia({ borrador, idioma }: { borrador: BorradorLocal; idioma: "e
     ? <TarjetaRed red={borrador.red_social} url={borrador.red_url} />
     : <p className="text-sm text-muted-foreground">Elige la red social y pega su enlace para ver cómo quedará.</p>;
   const conjunto = Boolean(plain(borrador.texto_imagenes_por));
+  const pintar = (seg: Segmento<BloqueLocal>) => {
+    if (seg.tipo === "cifras") return <GrupoCifras key={seg.items[0]?.localId} cifras={seg.items.map((c) => ({ valor: (idioma === "es" ? c.texto_es : c.texto_en) || c.texto_es || "", texto: (idioma === "es" ? c.pie_es : c.pie_en) || c.pie_es || "" }))} />;
+    if (seg.tipo === "videos") return <GrillaVideos key={seg.items[0]?.localId} ids={seg.ids} />;
+    const b = seg.item;
+    const texto = idioma === "es" ? b.texto_es : b.texto_en;
+    const pie = idioma === "es" ? b.pie_es : b.pie_en;
+    if (b.tipo === "subtitulo") return <h3 key={b.localId} className="font-display text-xl text-brand-deep">{texto}</h3>;
+    if (b.tipo === "parrafo") return <div key={b.localId} className={`whitespace-pre-wrap leading-relaxed text-black ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(texto || "") }} />;
+    if (b.tipo === "imagen") return <figure key={b.localId}>{textoImagen(b.imagen) && <img src={textoImagen(b.imagen)} alt="" className="w-full rounded-xl" />}{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
+    if (b.tipo === "carrusel") return <figure key={b.localId}><Gallery images={(b.imagenes || []).map((foto) => textoImagen(foto)).filter(Boolean)} />{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
+    if (b.tipo === "linea_tiempo") return <LineaTiempo key={b.localId} hitos={leerHitos(texto || b.texto_es)} />;
+    if (b.tipo === "resultados") return <Resultados key={b.localId} titulo={pie || b.pie_es || "Resultados"} items={leerResultados(texto || b.texto_es)} />;
+    if (b.tipo === "logos") return <VistaPreviaLogos key={b.localId} imagenes={b.imagenes} />;
+    if (b.tipo === "pdf") return <VistaPreviaPdf key={b.localId} pdf={b.pdf} />;
+    return <EnlaceIncrustado key={b.localId} url={b.url} />;
+  };
   return (
     <div className="space-y-5 break-words">
       <h2 className="font-display text-3xl text-brand-deep">{idioma === "es" ? borrador.titulo_es : borrador.titulo_en || "Título"}</h2>
-      {segmentar(borrador.bloques, (x) => x.tipo === "cifra", (x) => (x.tipo === "enlace" || x.tipo === "video") ? x.url : null).map((seg) => {
-        if (seg.tipo === "cifras") return <GrupoCifras key={seg.items[0]?.localId} cifras={seg.items.map((c) => ({ valor: (idioma === "es" ? c.texto_es : c.texto_en) || c.texto_es || "", texto: (idioma === "es" ? c.pie_es : c.pie_en) || c.pie_es || "" }))} />;
-        if (seg.tipo === "videos") return <GrillaVideos key={seg.items[0]?.localId} ids={seg.ids} />;
-        const b = seg.item;
-        const texto = idioma === "es" ? b.texto_es : b.texto_en;
-        const pie = idioma === "es" ? b.pie_es : b.pie_en;
-        if (b.tipo === "subtitulo") return <h3 key={b.localId} className="font-display text-xl text-brand-deep">{texto}</h3>;
-        if (b.tipo === "parrafo") return <div key={b.localId} className={`whitespace-pre-wrap leading-relaxed text-black ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(texto || "") }} />;
-        if (b.tipo === "imagen") return <figure key={b.localId}>{textoImagen(b.imagen) && <img src={textoImagen(b.imagen)} alt="" className="w-full rounded-xl" />}{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
-        if (b.tipo === "carrusel") return <figure key={b.localId}><Gallery images={(b.imagenes || []).map((foto) => textoImagen(foto)).filter(Boolean)} />{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
-        if (b.tipo === "linea_tiempo") return <LineaTiempo key={b.localId} hitos={leerHitos(texto || b.texto_es)} />;
-        if (b.tipo === "resultados") return <Resultados key={b.localId} titulo={pie || b.pie_es || "Resultados"} items={leerResultados(texto || b.texto_es)} />;
-        if (b.tipo === "logos") return <VistaPreviaLogos key={b.localId} imagenes={b.imagenes} />;
-        if (b.tipo === "pdf") return <VistaPreviaPdf key={b.localId} pdf={b.pdf} />;
-        return <EnlaceIncrustado key={b.localId} url={b.url} />;
-      })}
+      {segmentar(borrador.bloques, (x) => x.tipo === "cifra", (x) => (x.tipo === "enlace" || x.tipo === "video") ? x.url : null).map((seg) => <div key={idsSegmento(seg)} data-previa={idsSegmento(seg)} className="rounded-lg outline-2 outline-offset-8 outline-transparent transition-[outline-color] data-[activa]:outline-primary/30">{pintar(seg)}</div>)}
       {conjunto && <p className="border-t border-border pt-4 text-sm italic text-muted-foreground">{idioma === "es" ? "Texto e imágenes por:" : "Text and images by:"} <span className={`font-semibold not-italic text-brand-deep ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(borrador.texto_imagenes_por) }} /></p>}
       {!conjunto && (borrador.fotos_por.trim() || plain(borrador.autor)) && <div className="space-y-1 border-t border-border pt-4 text-sm italic text-muted-foreground">
         {borrador.fotos_por.trim() && <p>{idioma === "es" ? "Fotos por:" : "Photos by:"} <span className="font-semibold not-italic text-brand-deep">{borrador.fotos_por.trim()}</span></p>}
@@ -165,6 +167,7 @@ export default function NoticiasAdmin() {
   const [success, setSuccess] = useState("");
   const [fotoError, setFotoError] = useState("");
   const progreso = useProgreso<BorradorLocal>("noticias", borrador);
+  const { formulario, vista } = useVistaSincronizada(borrador !== null);
   const editando = useRef(false);
   editando.current = borrador !== null;
 
@@ -393,8 +396,8 @@ export default function NoticiasAdmin() {
       {!loading && !borrador && !categorias.length && !error && <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">No hay categorías disponibles. Comprueba la configuración de la base de datos.</p>}
       {!borrador && error && <button type="button" className={secondary} disabled={loading || busy} onClick={() => { void cargar(); }}>Reintentar</button>}
       {borrador ? (
-        <div className="grid items-start gap-5 xl:grid-cols-2">
-          <form className={`${panel} space-y-5`} onSubmit={guardar}>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <form ref={formulario} className={`${panel} min-w-0 space-y-5`} onSubmit={guardar}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-xl text-brand-deep">{borrador.id_noticia ? "Editar noticia" : "Nueva noticia"}</h2>
               <button type="button" className={secondary} onClick={() => { void cerrar(); }} disabled={busy}><X className="size-4" />Cerrar</button>
@@ -513,14 +516,15 @@ export default function NoticiasAdmin() {
               <button type="submit" className={`${primary} w-full`} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}{busy ? "Guardando…" : "Guardar noticia"}</button>
             </fieldset>
           </form>
-          <div className={`${panel} xl:sticky xl:top-20`}>
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+          <div className={`${panel} flex min-w-0 flex-col !pb-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)]`}>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
               <span className="flex items-center gap-2 text-xs font-semibold uppercase text-primary"><Eye className="size-4" />Vista previa · {idioma.toUpperCase()}</span>
               <div className="flex gap-1 rounded-lg bg-muted/40 p-1">
                 {(["es", "en"] as const).map((value) => <button key={value} type="button" className={`rounded-md px-3 py-1 text-xs font-semibold ${idioma === value ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`} onClick={() => { void cambiarIdioma(value); }} disabled={busy}>{value === "es" ? "Español" : "English"}</button>)}
               </div>
             </div>
-            <VistaPrevia borrador={borrador} idioma={idioma} />
+            {/* Con desplazamiento propio: sigue al bloque que se está editando. */}
+            <div ref={vista} className="min-h-0 flex-1 overflow-y-auto px-3 py-5 [scrollbar-width:thin] lg:pb-[60dvh]"><VistaPrevia borrador={borrador} idioma={idioma} /></div>
           </div>
         </div>
       ) : <>

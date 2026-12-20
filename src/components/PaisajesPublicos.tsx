@@ -7,7 +7,7 @@ import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { EnlaceIncrustado, GrillaVideos, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
 import { GrupoCifras, Resultados, leerResultados, segmentar } from "@/components/contenido/BloquesNarrativos";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
-import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
+import { FondoPortada, SinFoto, proximamente } from "@/components/contenido/SinFoto";
 import { LineaPaisaje, varsPaisaje } from "@/components/contenido/LineaPaisaje";
 import { agruparPorCategoria, categoriaDe, CATEGORIAS_PROGRAMA, esMapaGeneral, type CategoriaPrograma } from "@/config/categoriasPrograma";
 import {
@@ -117,7 +117,7 @@ export function ListadoPaisajesPublicos() {
       {conPunto.map(({ p, punto }) => (
         <Link key={p.id_paisaje} to={enlace(p)} style={{ left: `${punto.x}%`, top: `${punto.y}%`, ...varsPaisaje(p.color) }}
           className="group absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full border-2 border-[var(--paisaje)] bg-white/95 px-2 py-1 text-xs font-bold text-brand-deep shadow-lg transition-transform hover:z-10 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:py-1.5 sm:text-sm">
-          <LineaPaisaje nombre={p.titulo_es} color={p.color} className="h-3 w-6 shrink-0 sm:h-4 sm:w-8" />
+          <LineaPaisaje nombre={p.titulo_es} linea={p.linea_grafica} color={p.color} className="h-3 w-6 shrink-0 sm:h-4 sm:w-8" />
           <span className="max-w-[14rem] truncate max-sm:sr-only">{nombre(p)}</span>
         </Link>
       ))}
@@ -127,7 +127,7 @@ export function ListadoPaisajesPublicos() {
       {items.map(p => (
         <Link key={p.id_paisaje} to={enlace(p)} style={varsPaisaje(p.color)}
           className="group flex min-h-16 items-center gap-3 rounded-2xl border border-border border-l-4 border-l-[var(--paisaje)] bg-background px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <LineaPaisaje nombre={p.titulo_es} color={p.color} className="h-5 w-10 shrink-0" />
+          <LineaPaisaje nombre={p.titulo_es} linea={p.linea_grafica} color={p.color} className="h-5 w-10 shrink-0" />
           <span className="min-w-0 flex-1 font-display text-base font-bold leading-tight text-brand-deep">{nombre(p)}</span>
           <ArrowRight className="size-4 shrink-0 text-brand-deep transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
@@ -174,19 +174,6 @@ function ProgramasAsociados({ programas }: { programas: ProgramaAsociado[] }) {
   </section>;
 }
 
-// Portadas de los paisajes: las mismas fotografías del carrusel de inicio.
-const PORTADAS: [RegExp, string][] = [
-  [/seco|interandino|valles/i, "/images/home/4.webp"], [/beni|pastizal/i, "/images/home/1.webp"], [/yunga/i, "/images/home/2.webp"],
-  [/andes altos/i, "/images/home/3.webp"], [/amazon/i, "/images/home/5.webp"], [/nacional/i, "/images/home/6.webp"],
-];
-
-/** Fotografía de portada; un paisaje nuevo usa la primera imagen de su contenido. */
-function portadaDe(p: PaisajePublicoDetalle): string {
-  const fija = PORTADAS.find(([clave]) => clave.test(p.titulo_es))?.[1];
-  const primera = p.bloques.map(b => b.tipo === "imagen" ? b.id_imagen : b.tipo === "carrusel" ? b.imagenes?.[0]?.id_imagen : null).find(Boolean);
-  return fija || imagenPaisajeUrl(primera) || "/images/home/1.webp";
-}
-
 export function DetallePaisajePublico({ id }: { id: string }) {
   const { lang } = useI18n();
   const es = lang === "es";
@@ -209,14 +196,13 @@ export function DetallePaisajePublico({ id }: { id: string }) {
   const bloques = data?.bloques.filter(b => b.tipo !== "linea_tiempo") ?? [];
   return <article className="min-h-[65vh] bg-background" style={varsPaisaje(data?.color)}>
     <header className="relative isolate overflow-hidden bg-brand-deep text-white">
-      {data && <img src={portadaDe(data)} alt="" className="absolute inset-0 -z-20 size-full object-cover" onError={e => { e.currentTarget.style.display = "none"; }} />}
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/55 to-black/20" />
+      {data && <FondoPortada src={imagenPaisajeUrl(data.id_portada)} />}
       <div className="container-site flex min-h-[340px] flex-col justify-center py-12 sm:min-h-[440px] sm:py-20">
         <Link to="/paisajes" className="mb-7 inline-flex w-fit items-center gap-2 text-sm text-white/80 hover:text-white"><ArrowLeft className="size-4" />{es ? "Volver a paisajes" : "Back to landscapes"}</Link>
         {data && <>
           <span className="text-xs font-bold uppercase tracking-[.2em] text-brand-light">{es ? "Paisaje" : "Landscape"}</span>
           <h1 className="mt-4 max-w-4xl font-display text-4xl leading-tight text-white sm:text-6xl lg:text-7xl">{es ? data.titulo_es : data.titulo_en}</h1>
-          <LineaPaisaje nombre={data.titulo_es} color={data.color} className="mt-5 h-8 w-36 sm:h-10 sm:w-44" />
+          <LineaPaisaje nombre={data.titulo_es} linea={data.linea_grafica} color={data.color} sobreFoto className="mt-5 h-8 w-36 sm:h-10 sm:w-44" />
         </>}
       </div>
     </header>

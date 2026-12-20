@@ -30,6 +30,19 @@ export type BloquePaisaje = {
   pdf?: PdfBloque;
 };
 
+/** Portada y carrusel del inicio. Opcionales: los borradores guardados antes no los tienen. */
+export type HomePaisaje = {
+  portada?: ImagenPaisaje | null;
+  mostrar_home?: boolean;
+  /** Identificador de src/config/lineasGraficas.ts. */
+  linea_grafica?: string | null;
+  orden_home?: number;
+  home_subtitulo_es?: string | null;
+  home_subtitulo_en?: string | null;
+  home_texto_es?: string | null;
+  home_texto_en?: string | null;
+};
+
 export type PaisajeResumen = {
   id_paisaje: string;
   id_contenido: string;
@@ -39,13 +52,15 @@ export type PaisajeResumen = {
   fecha_publicacion: string;
   updated_at: string;
   cantidad_bloques: number;
+  mostrar_home?: boolean;
+  orden_home?: number;
 };
 
-export type PaisajeDetalle = Omit<PaisajeResumen, "updated_at" | "cantidad_bloques"> & {
+export type PaisajeDetalle = Omit<PaisajeResumen, "updated_at" | "cantidad_bloques"> & HomePaisaje & {
   bloques: BloquePaisaje[];
 };
 
-export type PaisajeEntrada = {
+export type PaisajeEntrada = HomePaisaje & {
   titulo_es: string;
   titulo_en: string;
   color: string;

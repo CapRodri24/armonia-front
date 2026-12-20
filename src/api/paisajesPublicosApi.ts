@@ -10,6 +10,14 @@ export type PaisajePublicoResumen = {
   cantidad_bloques: number;
   descripcion_es?: string | null;
   descripcion_en?: string | null;
+  id_portada?: string | null;
+  mostrar_home?: boolean;
+  linea_grafica?: string | null;
+  orden_home?: number;
+  home_subtitulo_es?: string | null;
+  home_subtitulo_en?: string | null;
+  home_texto_es?: string | null;
+  home_texto_en?: string | null;
 };
 
 export type FotoPublica = {
@@ -53,6 +61,8 @@ export type PaisajePublicoDetalle = {
   titulo_es: string;
   titulo_en: string;
   color: string;
+  id_portada?: string | null;
+  linea_grafica?: string | null;
   bloques: BloquePublico[];
   programas?: ProgramaAsociado[];
 };

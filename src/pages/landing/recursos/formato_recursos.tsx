@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Download, Eye, ExternalLink, Loader2, X } from "lucide-react";
+import { CalendarDays, Download, Eye, ExternalLink, Loader2, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { imagenRecursoUrl, descargarPdf, pdfParaVer, type PdfRecurso, type Recurso } from "@/api/recursosApi";
 import { tamanoLegible } from "@/lib/enlaces";
+import { fechaLarga } from "@/lib/utils";
 import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
 
 /** En celulares y tabletas los navegadores no muestran PDF dentro de la página: se abre en otra pestaña. */
@@ -74,22 +75,26 @@ export function RecursoCard({ item }: { item: Recurso }) {
   }
 
   const boton = "inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[999px] px-2.5 text-[13px] sm:px-3 sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
-  return <article className="grid h-full grid-cols-[116px_minmax(0,1fr)] overflow-hidden sm:grid-cols-[230px_minmax(0,1fr)] rounded-2xl border border-border bg-background shadow-sm transition-shadow hover:shadow-md">
-    <div className="bg-secondary p-2 sm:p-4">
+  return <article className="grid grid-cols-[104px_minmax(0,1fr)] overflow-hidden md:grid-cols-[180px_minmax(0,1fr)_250px] rounded-2xl border border-border bg-background shadow-sm transition-shadow hover:shadow-md">
+    <div className="bg-secondary p-2 md:p-3">
       {!failed && item.imageId
         ? <img className="aspect-[3/4] w-full rounded-lg object-cover" src={imagenRecursoUrl(item.imageId)} alt={title} loading="lazy" onError={() => setFailed(true)} />
         : <SinFoto alt={title} className="aspect-[3/4] w-full" />}
     </div>
-    <div className="flex min-w-0 flex-col p-4 sm:p-5">
+    <div className="min-w-0 p-4 md:p-6">
+      {(item.date || programa) && <div className="mb-2.5 flex flex-wrap items-center gap-2">
+        {item.date && <time dateTime={item.date} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground"><CalendarDays className="size-4 shrink-0" aria-hidden="true" />{fechaLarga(item.date, es)}</time>}
+        {programa && <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-brand-deep">{programa}</span>}
+      </div>}
       <h3 className="line-clamp-3 font-display text-lg leading-snug text-brand-deep sm:text-xl" title={title}>{title}</h3>
       {item.author && <p className="mt-1.5 text-sm text-muted-foreground"><span className="font-semibold">{es ? "Autor:" : "Author:"}</span> {item.author}</p>}
-      {programa && <p className="mt-2 w-fit rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-brand-deep">{programa}</p>}
-      <p ref={texto} className={`mt-2 whitespace-pre-line break-words text-sm leading-relaxed ${description ? "text-tinta" : "italic text-muted-foreground"} ${abierto ? "" : "line-clamp-3"}`}>{description || proximamente(es)}</p>
+      <p ref={texto} className={`mt-2 whitespace-pre-line break-words text-sm leading-relaxed ${description ? "text-tinta" : "italic text-muted-foreground"} ${abierto ? "" : "line-clamp-2 md:line-clamp-3"}`}>{description || proximamente(es)}</p>
       {(desborda || abierto) && <button type="button" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)} className="mt-1 w-fit text-sm font-semibold text-primary hover:underline">{abierto ? (es ? "Ver menos" : "Show less") : (es ? "Ver más" : "Show more")}</button>}
-      <div className="mt-auto space-y-2 pt-4">
+    </div>
+    <div className="col-span-2 space-y-2 self-center border-t border-border p-3 md:col-span-1 md:border-t-0 md:py-5 md:pl-0 md:pr-5">
         {item.files.map((f) => <div key={f.id} className="rounded-xl border border-border p-2.5">
           {item.files.length > 1 && <p className="mb-2 truncate px-1 text-xs text-muted-foreground" title={f.name}>{f.name}</p>}
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex gap-2 md:flex-col">
             <button type="button" disabled={!!ocupado} onClick={() => void ver(f)} className={`${boton} border border-primary/30 text-primary hover:bg-primary/5`}>
               {ocupado === `v${f.id}` ? <Loader2 className="size-4 animate-spin" /> : pantallaAmplia() ? <Eye className="size-4" /> : <ExternalLink className="size-4" />}{es ? "Vista previa" : "Preview"}
             </button>
@@ -100,7 +105,6 @@ export function RecursoCard({ item }: { item: Recurso }) {
           <p className="mt-1.5 text-center text-[11px] text-muted-foreground">PDF{f.size ? ` · ${tamanoLegible(f.size)}` : ""}</p>
         </div>)}
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      </div>
     </div>
     {vista && <VistaPrevia nombre={vista.nombre} url={vista.url} onCerrar={() => setVista(null)} />}
   </article>;

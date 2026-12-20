@@ -49,7 +49,19 @@ CREATE TABLE paisaje (
     id_paisaje BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_contenido BIGINT NOT NULL UNIQUE REFERENCES contenido_editorial(id_contenido) ON DELETE CASCADE,
     color CHAR(7) NOT NULL DEFAULT '#2381C4',
-    CONSTRAINT paisaje_color_hex CHECK (color ~ '^#[0-9A-Fa-f]{6}$')
+    id_portada BIGINT REFERENCES imagen(id_imagen) ON DELETE RESTRICT, -- foto de portada (página del paisaje e inicio)
+    -- Carrusel del inicio. linea_grafica es un id de src/config/lineasGraficas.ts.
+    mostrar_home BOOLEAN NOT NULL DEFAULT FALSE,
+    orden_home SMALLINT NOT NULL DEFAULT 1,
+    linea_grafica VARCHAR(30),
+    home_subtitulo_es VARCHAR(80),
+    home_subtitulo_en VARCHAR(120),
+    home_texto_es VARCHAR(320),
+    home_texto_en VARCHAR(480),
+    CONSTRAINT paisaje_color_hex CHECK (color ~ '^#[0-9A-Fa-f]{6}$'),
+    CONSTRAINT paisaje_home_con_linea CHECK (NOT mostrar_home OR linea_grafica IS NOT NULL),
+    CONSTRAINT paisaje_home_con_portada CHECK (NOT mostrar_home OR id_portada IS NOT NULL),
+    CONSTRAINT paisaje_orden_home_valido CHECK (orden_home BETWEEN 1 AND 99)
 );
 
 -- 5. PROGRAMAS: cada programa pertenece obligatoriamente a un paisaje.
@@ -222,6 +234,7 @@ CREATE TABLE recurso (
     descripcion_en TEXT NOT NULL,
     id_imagen BIGINT NOT NULL REFERENCES imagen(id_imagen) ON DELETE RESTRICT,
     autor VARCHAR(300), -- la administración lo pide; NULL en los recursos anteriores
+    fecha DATE, -- opcional; NULL = sin fecha
     id_programa BIGINT REFERENCES programa(id_programa) ON DELETE SET NULL, -- solo en 'informes'
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
