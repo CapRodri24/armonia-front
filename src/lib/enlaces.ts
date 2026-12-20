@@ -5,6 +5,7 @@
 
 export type EnlaceDetectado =
   | { tipo: "youtube"; url: string; id: string }
+  | { tipo: "lista"; url: string; id: string }
   | { tipo: "soundcloud"; url: string; embed: string; lista: boolean }
   | { tipo: "genially"; url: string; embed: string }
   | { tipo: "macaulay"; url: string; id: string; embed: string }
@@ -26,6 +27,7 @@ export const NOMBRE_CLASE_EBIRD: Record<ClaseEbird, { es: string; en: string }> 
 
 export const NOMBRE_TIPO_ENLACE: Record<TipoEnlace, { es: string; en: string }> = {
   youtube: { es: "Video de YouTube", en: "YouTube video" },
+  lista: { es: "Lista de reproducción de YouTube (los videos nuevos aparecen solos)", en: "YouTube playlist (new videos appear automatically)" },
   soundcloud: { es: "Audio de SoundCloud", en: "SoundCloud audio" },
   genially: { es: "Presentación de Genially", en: "Genially presentation" },
   macaulay: { es: "Grabación de Macaulay Library (audio, foto o video)", en: "Macaulay Library recording (audio, photo or video)" },
@@ -45,6 +47,12 @@ export function youtubeId(url: URL): string | null {
     id = url.searchParams.get("v") || url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1] || null;
   }
   return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/** Id de la lista que trae un enlace de YouTube (?list=…), sea la página de la lista o un video abierto desde ella. */
+export function listaYoutube(url: URL): string | null {
+  const id = es(dominio(url), "youtube.com") || dominio(url) === "youtu.be" ? url.searchParams.get("list") : null;
+  return id && /^[A-Za-z0-9_-]{12,64}$/.test(id) ? id : null;
 }
 
 function soundcloud(url: URL): EnlaceDetectado | null {
@@ -132,6 +140,8 @@ export function detectarEnlace(valor: string | null | undefined): EnlaceDetectad
   if (!["https:", "http:"].includes(url.protocol)) return null;
   const id = youtubeId(url);
   if (id) return { tipo: "youtube", url: url.href, id };
+  const lista = listaYoutube(url);
+  if (lista) return { tipo: "lista", url: `https://www.youtube.com/playlist?list=${lista}`, id: lista };
   return soundcloud(url) || genially(url) || macaulay(url) || ebird(url) || pdf(url) || { tipo: "web", url: url.href, dominio: dominio(url) };
 }
 

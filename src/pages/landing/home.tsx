@@ -380,7 +380,7 @@ function IntroHome() {
           </div>
           <div className={reveal} style={visible ? { animationDelay: "120ms" } : undefined}>
             <div className="flex items-center gap-3 text-primary"><span aria-hidden="true" className="h-px w-10 bg-primary"/><p className="text-sm font-bold uppercase tracking-[.18em]">{es ? "Sobre Armonía" : "About Armonía"}</p></div>
-            <h2 id="intro-home-title" className="mt-4 font-display text-[clamp(1.9rem,3vw,3rem)] font-black leading-[1.12] tracking-tight text-brand-deep">{es ? "Conservamos las aves" : "We conserve Bolivia’s birds"}<span className="block text-[#34734e]">{es ? "y sus hábitats en Bolivia." : "and their habitats."}</span></h2>
+            <h2 id="intro-home-title" className="mt-4 font-display text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-tight text-brand-deep">{es ? "Conservamos las aves y sus hábitats en Bolivia." : "We conserve Bolivia’s birds and their habitats."}</h2>
             <div className="mt-5 space-y-5">
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-[.14em] text-brand-deep">{es ? "Quiénes somos" : "Who we are"}</h3>
@@ -396,7 +396,7 @@ function IntroHome() {
                   {whatWeDo.map(({ letter, icon: Icon, color, title, text }) => (
                     <li key={letter} className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
                       <span className="grid size-11 shrink-0 place-items-center rounded-full text-white" style={{ backgroundColor: color }}><Icon aria-hidden="true" className="size-5" /></span>
-                      <span><b className="block text-sm uppercase tracking-wide" style={{ color }}>{letter} · {title}</b><span className="text-sm leading-snug text-foreground/85">{text}</span></span>
+                      <span><b className="block text-sm uppercase tracking-wide text-brand-deep">{letter} · {title}</b><span className="text-sm leading-snug text-foreground/85">{text}</span></span>
                     </li>
                   ))}
                 </ul>

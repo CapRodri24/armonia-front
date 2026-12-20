@@ -106,7 +106,7 @@ export default function Aniversario() {
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">1996 – 2026</p>
         <h1 className="mt-3 font-display text-4xl leading-tight text-brand-deep sm:text-5xl">{t.titulo}</h1>
-        <p className="mt-4 text-lg font-semibold text-[#2f7d4f] sm:text-xl">{t.subtitulo}</p>
+        <p className="mt-4 text-lg font-semibold text-brand-deep sm:text-xl">{t.subtitulo}</p>
         <div className="mt-8 space-y-5 text-left text-base leading-[1.8] text-muted-foreground sm:text-lg">
           {t.intro.map((p) => <p key={p}>{p}</p>)}
         </div>

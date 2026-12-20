@@ -4,7 +4,6 @@ export type Bi = { es: string; en: string };
 
 export const CONTACTO_TURISMO = {
   whatsapp: "59171391856",
-  whatsappTexto: "+591 71391856",
   correos: ["turismo@armonia-bo.org", "reservations@armonia-bo.org"],
 };
 

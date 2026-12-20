@@ -28,7 +28,7 @@ export default function SeccionesContacto() {
           <span className="grid size-12 place-items-center rounded-2xl bg-white/15"><Icon className="size-6"/></span>
           <h2 className="mt-5 font-display text-3xl font-bold">{donation ? (es ? "Apoya la conservación" : "Support conservation") : (es ? "Nuestras oficinas" : "Our offices")}</h2>
           <p className="mt-3 max-w-lg text-white/95 leading-relaxed">{es ? descriptions[s.id].es : descriptions[s.id].en}</p>
-          <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-[#185e91]">{donation ? (es ? "Cómo donar" : "How to donate") : (es ? "Conoce nuestras oficinas" : "Explore our offices")}<ArrowUpRight className="size-5 transition-transform group-hover:translate-x-1"/></span>
+          <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-brand-deep">{donation ? (es ? "Cómo donar" : "How to donate") : (es ? "Conoce nuestras oficinas" : "Explore our offices")}<ArrowUpRight className="size-5 transition-transform group-hover:translate-x-1"/></span>
         </Link>;
       })}
     </div>

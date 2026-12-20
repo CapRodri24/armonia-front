@@ -37,7 +37,7 @@ const plans: {
     benefitsEn: ["Membership privileges", "Participation in Members’ Assemblies with speaking and voting rights"],
     image: "/images/home/1.webp",
     gradient: "from-[#12486c] via-[#2381C4]/85 to-[#2381C4]/35",
-    accent: "text-[#185e91]",
+    accent: "text-brand-deep",
     tint: "bg-[#2381C4]/10",
     button: "bg-[#185e91] hover:bg-[#12486c]",
     ring: "ring-[#2381C4]",
@@ -57,7 +57,7 @@ const plans: {
     benefitsEn: ["Membership benefits", "Participation in Members’ Assemblies with speaking and voting rights"],
     image: "/images/home/2.webp",
     gradient: "from-[#164735] via-[#34734e]/85 to-[#34734e]/35",
-    accent: "text-[#246344]",
+    accent: "text-brand-deep",
     tint: "bg-[#34734e]/10",
     button: "bg-[#246344] hover:bg-[#164735]",
     ring: "ring-[#34734e]",
@@ -78,7 +78,7 @@ const plans: {
     benefitsEn: ["Corporate membership benefits (such as visibility in Armonía publications)", "Participation of one representative in Members’ Assemblies with speaking and voting rights"],
     image: "/images/home/3.webp",
     gradient: "from-[#58411b] via-[#987020]/85 to-[#987020]/35",
-    accent: "text-[#805b19]",
+    accent: "text-brand-deep",
     tint: "bg-[#b38a30]/10",
     button: "bg-[#805b19] hover:bg-[#58411b]",
     ring: "ring-[#b38a30]",
@@ -238,7 +238,7 @@ export default function HazteMiembro() {
                       </span>
 
                       {active && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#164735]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-deep">
                           <Check className="size-3" />
                           {es ? "Seleccionado" : "Selected"}
                         </span>

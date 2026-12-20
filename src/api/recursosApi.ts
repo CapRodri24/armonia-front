@@ -1,7 +1,7 @@
 const API = String(import.meta.env["VITE_API_URL"] || "http://localhost:5000/api").replace(/\/+$/, "");
 export type CategoriaRecurso = {id:string;name:string;nameEn:string};
 export type PdfRecurso = {id:string;name:string;size:number;data?:string};
-export type Recurso = {id:string;type:string;title:string;titleEn:string;description:string;descriptionEn:string;imageId:string;date:string;files:PdfRecurso[];imageData?:string};
+export type Recurso = {id:string;type:string;title:string;titleEn:string;description:string;descriptionEn:string;imageId:string;author:string;/** Programa del informe («» si no tiene). */programId:string;programName:string;programNameEn:string;date:string;files:PdfRecurso[];imageData?:string};
 export const imagenRecursoUrl=(id:string)=>`${API}/recursos/imagenes/${encodeURIComponent(id)}`;
 export const pdfRecursoUrl=(id:string)=>`${API}/recursos/pdf/${encodeURIComponent(id)}`;
 async function request<T>(path:string,admin:boolean,method="GET",body?:unknown):Promise<T>{

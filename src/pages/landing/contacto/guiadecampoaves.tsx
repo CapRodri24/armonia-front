@@ -11,7 +11,7 @@ const enlace = "font-semibold text-primary hover:underline";
 const boton = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
 // Paleta tomada de las aves de la portada: azul, amarillo, rojo y verde de las parabas.
-const PRECIO_ESTILO = ["bg-[#f5b335] text-[#3d2600]", "bg-[#247a47] text-white", "bg-[#b5322a] text-white"];
+const PRECIO_ESTILO = ["bg-[#f5b335] text-tinta", "bg-[#247a47] text-white", "bg-[#b5322a] text-white"];
 const TARJETAS = [
   { icono: Bird, titulo: { es: "Más que una guía", en: "More than a guide" }, fondo: "bg-[#12659f]" },
   { icono: Telescope, titulo: { es: "Destino de aviturismo", en: "A birdwatching destination" }, fondo: "bg-[#b5322a]" },
@@ -82,7 +82,7 @@ export default function GuiaDeCampoAves() {
         <Link to="/contacto" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/90 hover:text-white"><ArrowLeft className="size-4" aria-hidden="true" />{es ? "Volver a contacto" : "Back to contact"}</Link>
         <div className="mt-4 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-[#f5b335] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#3d2600]"><Bird className="size-4 shrink-0" aria-hidden="true" />{es ? "Un tesoro natural a tu alcance" : "A natural treasure at your fingertips"}</p>
+            <p className="inline-flex items-center gap-2 rounded-full bg-[#f5b335] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-tinta"><Bird className="size-4 shrink-0" aria-hidden="true" />{es ? "Un tesoro natural a tu alcance" : "A natural treasure at your fingertips"}</p>
             <h1 className="mt-5 font-display text-4xl leading-tight text-white sm:text-6xl">{es ? "Guía de campo Aves de Bolivia" : "Birds of Bolivia field guide"}</h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/90 sm:text-xl">{es ? "La primera y más completa guía de aves del país, disponible en español e inglés." : "The first and most comprehensive bird guide to the country, available in Spanish and English."}</p>
             <dl className="mt-7 grid max-w-2xl grid-cols-3 gap-2 sm:gap-3">
@@ -92,7 +92,7 @@ export default function GuiaDeCampoAves() {
               </div>)}
             </dl>
             <div className="mt-7 flex flex-wrap gap-3">
-              <button type="button" onClick={irACompra} className={`${boton} bg-white text-[#0b4a74] hover:bg-[#f5b335] hover:text-[#3d2600] focus-visible:ring-white`}><MapPin className="size-4" aria-hidden="true" />{es ? "Dónde comprar" : "Where to buy"}</button>
+              <button type="button" onClick={irACompra} className={`${boton} bg-white text-brand-deep hover:bg-[#f5b335] hover:text-tinta focus-visible:ring-white`}><MapPin className="size-4" aria-hidden="true" />{es ? "Dónde comprar" : "Where to buy"}</button>
               <a href={es ? "https://birdsofbolivia.org/acerca-del-libro/" : "https://birdsofbolivia.org/"} target="_blank" rel="noopener noreferrer" className={`${boton} border border-white/50 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white`}>{es ? "Saber más sobre la guía" : "Learn more about the guide"}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
             </div>
           </div>
@@ -105,7 +105,7 @@ export default function GuiaDeCampoAves() {
     </header>
 
     {/* Cifras */}
-    <section aria-label={es ? "La guía en cifras" : "The guide in numbers"} className="bg-[#f5b335] text-[#3d2600]">
+    <section aria-label={es ? "La guía en cifras" : "The guide in numbers"} className="bg-[#f5b335] text-tinta">
       <dl className="container-site grid grid-cols-2 gap-x-4 gap-y-6 py-7 lg:grid-cols-4">
         {cifras.map((c) => <div key={c.texto} className="flex items-center gap-3">
           <c.icono className="size-8 shrink-0 sm:size-10" aria-hidden="true" />
@@ -145,7 +145,7 @@ export default function GuiaDeCampoAves() {
         <div role="tablist" aria-label={es ? "Ciudades" : "Cities"} className="mt-6 flex flex-wrap justify-center gap-2.5">
           {CIUDADES.map((c, i) => <button key={c.ciudad} id={`tab-ciudad-${i}`} type="button" role="tab" aria-selected={ciudad === i} aria-controls="panel-ciudad" tabIndex={ciudad === i ? 0 : -1} onClick={() => setCiudad(i)} onKeyDown={teclaPestana}
             className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-5 py-2 font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            style={ciudad === i ? { background: COLOR_CIUDAD[i], borderColor: COLOR_CIUDAD[i], color: "#fff" } : { background: "#fff", borderColor: COLOR_CIUDAD[i], color: COLOR_CIUDAD[i] }}>
+            style={ciudad === i ? { background: COLOR_CIUDAD[i], borderColor: COLOR_CIUDAD[i], color: "#fff" } : { background: "#fff", borderColor: COLOR_CIUDAD[i], color: "var(--tinta)" }}>
             {c.ciudad}<span className="rounded-full px-2 text-xs" style={{ background: ciudad === i ? "rgba(255,255,255,.25)" : `${COLOR_CIUDAD[i]}1f` }}>{c.puntos.length}</span>
           </button>)}
         </div>
@@ -163,19 +163,19 @@ export default function GuiaDeCampoAves() {
           <h2 className="font-display text-2xl text-white sm:text-3xl">{es ? "Pedidos desde otros departamentos" : "Orders from other departments"}</h2>
           <p className="mt-3 leading-relaxed text-white">{es ? "Para pedir Aves de Bolivia desde otros departamentos puedes contactarte directamente con la Asociación Armonía." : "To order Birds of Bolivia from other departments, please contact Asociación Armonía directly."}</p>
           <p className="mt-4 flex flex-wrap gap-2.5">
-            {contactos.map((c) => <a key={c.href} href={c.href} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#0b4a74] hover:bg-[#f5b335] hover:text-[#3d2600]"><c.icono className="size-4" aria-hidden="true" />{c.texto}</a>)}
+            {contactos.map((c) => <a key={c.href} href={c.href} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-brand-deep hover:bg-[#f5b335] hover:text-tinta"><c.icono className="size-4" aria-hidden="true" />{c.texto}</a>)}
           </p>
           <p className="mt-5 flex items-start gap-3 rounded-2xl bg-white/15 p-4 text-sm leading-relaxed text-white"><ShieldCheck className="mt-0.5 size-5 shrink-0" aria-hidden="true" /><span>{es ? "En caso de preferir un depósito a cuenta de banco, solo se facilitará un número de cuenta a nombre de Asociación Civil Armonía. Ten cuidado de contactar únicamente a los puntos de distribución autorizados que presentamos en esta página oficial." : "If you prefer to make a bank transfer, only a bank account registered under the name Asociación Civil Armonía will be provided. Please make sure to contact only the authorized distribution points listed on this official page."}</span></p>
         </article>
         <article className="flex h-full flex-col rounded-3xl bg-[#b5322a] p-6 text-white sm:p-8">
           <h2 className="font-display text-2xl text-white sm:text-3xl">{es ? "Edición en inglés" : "English edition"}</h2>
           <TextoCorto claro es={es} className="mt-3 leading-relaxed text-white" texto={es ? "La versión en inglés está a la venta desde los Estados Unidos. Asociación Armonía se ha asociado con Future Generations University Press de Franklin, West Virginia, para producir una Primera Versión Revisada. Impresa en los Estados Unidos, Future Generations University la distribuye directamente a través de su sitio web." : "The English edition is available for purchase in the United States. Asociación Armonía has partnered with Future Generations University Press in Franklin, West Virginia, to produce a First Revised Edition. Printed in the United States, it is distributed directly by Future Generations University through its website."} />
-          <a href="https://www.future.edu/birds-of-bolivia/" target="_blank" rel="noopener noreferrer" className={`${boton} mt-5 self-start bg-white text-[#8a1f18] hover:bg-[#f5b335] hover:text-[#3d2600] focus-visible:ring-white`}>{es ? "Pedir la edición en inglés" : "Order the English edition"}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
+          <a href="https://www.future.edu/birds-of-bolivia/" target="_blank" rel="noopener noreferrer" className={`${boton} mt-5 self-start bg-white text-brand-deep hover:bg-[#f5b335] hover:text-tinta focus-visible:ring-white`}>{es ? "Pedir la edición en inglés" : "Order the English edition"}<ArrowUpRight className="size-4" aria-hidden="true" /></a>
         </article>
       </CarruselMovil>
-      <div className="mt-5 flex items-start gap-4 rounded-3xl bg-[#f5b335] p-6 text-[#3d2600] sm:p-8">
+      <div className="mt-5 flex items-start gap-4 rounded-3xl bg-[#f5b335] p-6 text-tinta sm:p-8">
         <Sprout className="size-9 shrink-0" aria-hidden="true" />
-        <p className="leading-relaxed text-[#3d2600]">{es ? "Armonía tiene años de experiencia en enlazar programas de conservación con proyectos de desarrollo social. Siguiendo nuestra visión, los beneficios de la venta de este libro serán reinvertidos en el desarrollo sostenible de Bolivia, la formación de guías de aves locales y el fomento del ecoturismo comunitario." : "Armonía has years of experience linking conservation programs with social development projects. In line with our vision, proceeds from the sale of this book will be reinvested in sustainable development in Bolivia, the training of local bird guides, and the promotion of community-based ecotourism."}</p>
+        <p className="leading-relaxed text-tinta">{es ? "Armonía tiene años de experiencia en enlazar programas de conservación con proyectos de desarrollo social. Siguiendo nuestra visión, los beneficios de la venta de este libro serán reinvertidos en el desarrollo sostenible de Bolivia, la formación de guías de aves locales y el fomento del ecoturismo comunitario." : "Armonía has years of experience linking conservation programs with social development projects. In line with our vision, proceeds from the sale of this book will be reinvested in sustainable development in Bolivia, the training of local bird guides, and the promotion of community-based ecotourism."}</p>
       </div>
     </section>
   </main>;

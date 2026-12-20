@@ -117,13 +117,13 @@ CREATE TABLE archivo_pdf (
 );
 
 -- 8. BLOQUES EDITORIALES CON ORDEN LIBRE.
--- Tipos: párrafo, subtítulo, imagen, carrusel, logos (carrusel pequeño de logotipos), enlace, video, pdf, cifra (dato destacado) y linea_tiempo (hitos por año).
+-- Tipos: párrafo, subtítulo, imagen, carrusel, logos (carrusel pequeño de logotipos), enlace, video, pdf, cifra (dato destacado), linea_tiempo (hitos por año) y resultados (un logro por línea: «dato | texto»).
 -- Los enlaces se reconocen en la web: YouTube, SoundCloud, Genially, PDF o página web.
 -- 'orden' puede reorganizarse sin cambiar el contenido del bloque.
 CREATE TABLE bloque_editorial (
     id_bloque BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_contenido BIGINT NOT NULL REFERENCES contenido_editorial(id_contenido) ON DELETE CASCADE,
-    tipo VARCHAR(12) NOT NULL CHECK (tipo IN ('parrafo', 'subtitulo', 'imagen', 'carrusel', 'logos', 'enlace', 'video', 'pdf', 'cifra', 'linea_tiempo')),
+    tipo VARCHAR(12) NOT NULL CHECK (tipo IN ('parrafo', 'subtitulo', 'imagen', 'carrusel', 'logos', 'enlace', 'video', 'pdf', 'cifra', 'linea_tiempo', 'resultados')),
     orden INTEGER NOT NULL CHECK (orden > 0),
     texto_es TEXT,
     texto_en TEXT,
@@ -136,7 +136,7 @@ CREATE TABLE bloque_editorial (
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
     CONSTRAINT bloque_orden_unico UNIQUE (id_contenido, orden) DEFERRABLE INITIALLY DEFERRED,
     CONSTRAINT bloque_campos_segun_tipo CHECK (
-        (tipo IN ('parrafo', 'subtitulo', 'cifra', 'linea_tiempo')
+        (tipo IN ('parrafo', 'subtitulo', 'cifra', 'linea_tiempo', 'resultados')
             AND NULLIF(btrim(texto_es), '') IS NOT NULL
             AND NULLIF(btrim(texto_en), '') IS NOT NULL
             AND id_imagen IS NULL AND url IS NULL AND id_archivo_pdf IS NULL)
@@ -221,10 +221,13 @@ CREATE TABLE recurso (
     descripcion_es TEXT NOT NULL,
     descripcion_en TEXT NOT NULL,
     id_imagen BIGINT NOT NULL REFERENCES imagen(id_imagen) ON DELETE RESTRICT,
+    autor VARCHAR(300), -- la administración lo pide; NULL en los recursos anteriores
+    id_programa BIGINT REFERENCES programa(id_programa) ON DELETE SET NULL, -- solo en 'informes'
     created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
     updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT TIMEZONE('America/La_Paz', NOW()),
     CONSTRAINT recurso_titulo_es_no_vacio CHECK (btrim(titulo_es) <> ''),
-    CONSTRAINT recurso_titulo_en_no_vacio CHECK (btrim(titulo_en) <> '')
+    CONSTRAINT recurso_titulo_en_no_vacio CHECK (btrim(titulo_en) <> ''),
+    CONSTRAINT recurso_programa_solo_informes CHECK (id_programa IS NULL OR id_tipo_recurso = 'informes')
 );
 
 -- 16. UN RECURSO PUEDE TENER VARIOS PDF EN UN ORDEN DETERMINADO.

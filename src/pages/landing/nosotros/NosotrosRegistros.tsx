@@ -118,7 +118,7 @@ function Texto({ html, es }: { html: string; es: boolean }) {
     <div className="mt-3">
       <div
         ref={ref}
-        className={`whitespace-pre-line break-words text-sm leading-relaxed text-black sm:text-[15px] ${estilosTextoEnriquecido} ${abierto ? "" : "line-clamp-4"}`}
+        className={`whitespace-pre-line break-words text-sm leading-relaxed text-tinta sm:text-[15px] ${estilosTextoEnriquecido} ${abierto ? "" : "line-clamp-4"}`}
         dangerouslySetInnerHTML={{ __html: sanitize(html) }}
       />
       {(largo || abierto) && (
@@ -312,7 +312,7 @@ export default function NosotrosRegistros({
             role="status"
             className="rounded-xl border border-border p-5"
           >
-            <p className="text-black">
+            <p className="text-tinta">
               {es
                 ? "No se pudo cargar la información en este momento."
                 : "Information could not be loaded right now."}

@@ -121,7 +121,7 @@ export function TarjetaPromocion({ promo, productos, es, imagenSrc, onAgregar, c
   if (compacta) return <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-background to-sky-50 shadow-card">
     <div className="relative">
       {imagen ? <Foto src={imagen} alt={titulo} className="aspect-[3/2] w-full bg-white object-contain" /> : <div className="aspect-[3/2] w-full bg-white" />}
-      <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-950 shadow-sm"><Sparkles className="size-3" aria-hidden="true" />{es ? "Promoción" : "Offer"}</span>
+      <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-tinta shadow-sm"><Sparkles className="size-3" aria-hidden="true" />{es ? "Promoción" : "Offer"}</span>
       {ahorro > 0 && <span className="absolute right-2.5 top-2.5 rounded-full bg-green-600 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm">−{Math.round((ahorro / regular) * 100)}%</span>}
     </div>
     <div className="flex flex-1 flex-col p-4">
@@ -147,7 +147,7 @@ export function TarjetaPromocion({ promo, productos, es, imagenSrc, onAgregar, c
       {imagen && <Foto src={imagen} alt={titulo} className="max-h-56 w-full bg-white object-contain sm:max-h-[420px] md:h-full" />}
       <div className="flex flex-col p-5 sm:p-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-950"><Sparkles className="size-3.5" aria-hidden="true" />{es ? "Promoción" : "Special offer"}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold uppercase tracking-wide text-tinta"><Sparkles className="size-3.5" aria-hidden="true" />{es ? "Promoción" : "Special offer"}</span>
           {promo.fecha_fin && <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><CalendarClock className="size-3.5" aria-hidden="true" />{es ? `Hasta el ${fechaCorta(promo.fecha_fin, es)}` : `Until ${fechaCorta(promo.fecha_fin, es)}`}</span>}
         </div>
         <h3 className="mt-3 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">{titulo || (es ? "Título de la promoción" : "Offer title")}</h3>
@@ -163,7 +163,7 @@ export function TarjetaPromocion({ promo, productos, es, imagenSrc, onAgregar, c
         {precio !== null && <div className="mt-5 flex flex-wrap items-end gap-x-3 gap-y-1">
           {ahorro > 0 && <span className="text-base text-muted-foreground line-through">{precioBs(regular)}</span>}
           <span className="font-display text-3xl font-bold text-brand-deep sm:text-4xl">{precioBs(precio)}</span>
-          {ahorro > 0 && <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-bold text-green-800">{es ? "Ahorras" : "You save"} {precioBs(ahorro)} (−{Math.round((ahorro / regular) * 100)}%)</span>}
+          {ahorro > 0 && <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-bold text-brand-deep">{es ? "Ahorras" : "You save"} {precioBs(ahorro)} (−{Math.round((ahorro / regular) * 100)}%)</span>}
         </div>}
         {onAgregar && precio !== null && <button type="button" onClick={agregar}
           className="mt-6 inline-flex items-center justify-center gap-2 self-start rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-105">

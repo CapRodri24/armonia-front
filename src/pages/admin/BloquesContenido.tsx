@@ -1,13 +1,14 @@
 // Piezas compartidas por los editores de noticias, programas y paisajes:
 // el bloque PDF (subir archivo) y la ayuda del bloque Enlace.
 import { useEffect, useState, type ChangeEvent } from "react";
-import { ChevronLeft, ChevronRight, FileText, FileUp, ImagePlus, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileText, FileUp, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import type { ImagenPaisaje, PdfBloque } from "@/api/paisajesApi";
 import { pdfContenidoUrl } from "@/api/paisajesPublicosApi";
 import { VisorPdf } from "@/components/contenido/EnlaceIncrustado";
-import { detectarEnlace, NOMBRE_TIPO_ENLACE, tamanoLegible } from "@/lib/enlaces";
-import { secondary } from "./ui";
+import { filasResultados, unirResultados, type Resultado } from "@/components/contenido/BloquesNarrativos";
+import { detectarEnlace, listaYoutube, NOMBRE_TIPO_ENLACE, tamanoLegible } from "@/lib/enlaces";
+import { field, secondary } from "./ui";
 
 export const MAX_PDF_BLOQUE = 10 * 1024 * 1024;
 
@@ -15,14 +16,38 @@ export const MAX_PDF_BLOQUE = 10 * 1024 * 1024;
 export function AyudaEnlace({ url }: { url: string }) {
   if (!url.trim()) {
     return <span className="mt-1 block text-xs font-normal text-muted-foreground">
-      Pega el enlace y la página reconoce qué es: los videos de YouTube, audios de SoundCloud, presentaciones de Genially, grabaciones de Macaulay Library y PDF (también de Google Drive) se ven dentro de la página. Los enlaces de eBird y de cualquier otra página aparecen como referencia.
+      Pega el enlace y la página reconoce qué es: los videos y listas de reproducción de YouTube, audios de SoundCloud, presentaciones de Genially, grabaciones de Macaulay Library y PDF (también de Google Drive) se ven dentro de la página. Los enlaces de eBird y de cualquier otra página aparecen como referencia.
     </span>;
   }
   const enlace = detectarEnlace(url);
   if (!enlace) return <span className="mt-1 block text-xs font-normal text-red-700">Enlace no válido: debe empezar con https:// o http://.</span>;
+  const lista = enlace.tipo === "youtube" ? listaYoutube(new URL(enlace.url)) : null;
   return <span className="mt-1 block text-xs font-normal text-muted-foreground">
     Se mostrará como: <strong className="font-semibold text-primary">{NOMBRE_TIPO_ENLACE[enlace.tipo].es}</strong>
+    {lista && <span className="mt-1 block">Este video está en una lista. Para mostrar la lista completa, pega este enlace: <strong className="break-all font-semibold text-primary">https://www.youtube.com/playlist?list={lista}</strong></span>}
   </span>;
+}
+
+/** Bloque «Resultados»: un título y una tarjeta por logro, con su dato destacado opcional. */
+export function ResultadosEditor({ titulo, valor, onTitulo, onValor }: { titulo: string; valor: string; onTitulo: (v: string) => void; onValor: (v: string) => void }) {
+  const filas = filasResultados(valor);
+  const cambiar = (i: number, parte: Partial<Resultado>) => onValor(unirResultados(filas.map((f, j) => j === i ? { ...f, ...parte } : f)));
+  return <div className="space-y-3">
+    <label className="block text-sm font-medium">Título del bloque
+      <input className={field} maxLength={120} value={titulo} onChange={(e) => onTitulo(e.target.value)} placeholder="Resultados" />
+    </label>
+    {filas.map((f, i) => <div key={i} className="grid gap-3 rounded-xl border border-border bg-background p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]">
+      <label className="block text-sm font-medium">Dato destacado
+        <input className={field} maxLength={40} value={f.dato} onChange={(e) => cambiar(i, { dato: e.target.value })} placeholder="125" />
+      </label>
+      <label className="block text-sm font-medium">Resultado
+        <textarea rows={3} className={field} maxLength={400} value={f.texto} onChange={(e) => cambiar(i, { texto: e.target.value })} placeholder="bomberos comunitarios capacitados hasta marzo de 2026" />
+      </label>
+      <button type="button" className={`${secondary} self-start text-red-700 sm:mt-6`} disabled={filas.length === 1} aria-label={`Quitar resultado ${i + 1}`} onClick={() => onValor(unirResultados(filas.filter((_, j) => j !== i)))}><Trash2 className="size-4" /></button>
+    </div>)}
+    <button type="button" className={secondary} disabled={filas.length >= 9} onClick={() => onValor(unirResultados([...filas, { dato: "", texto: "" }]))}><Plus className="size-4" />Añadir resultado</button>
+    <p className="text-xs text-muted-foreground">Cada resultado es una tarjeta. El dato destacado (una cifra corta) es opcional y se muestra en grande.</p>
+  </div>;
 }
 
 export function leerPdf(file: File): Promise<PdfBloque> {

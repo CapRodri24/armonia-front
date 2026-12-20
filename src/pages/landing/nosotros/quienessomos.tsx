@@ -134,9 +134,9 @@ export default function QuienesSomos() {
           <div aria-label={es ? "Líneas estratégicas" : "Strategic lines"} className={`mt-6 ${carrusel} sm:grid-cols-3`} style={carruselStyle}>
             {lineas.map(({ letra, icon: Icon, color, titulo, lema, texto }) => (
               <article key={letra} className="relative w-[82%] max-w-[340px] shrink-0 snap-center overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-card sm:w-auto sm:max-w-none">
-                <span aria-hidden="true" className="absolute -right-2 -top-6 font-display text-[110px] font-black leading-none opacity-10" style={{ color }}>{letra}</span>
+                <span aria-hidden="true" className="absolute -right-2 -top-6 font-display text-[110px] font-black leading-none text-brand-deep opacity-10">{letra}</span>
                 <span className="grid size-12 place-items-center rounded-2xl" style={{ color, backgroundColor: `${color}18` }}><Icon className="size-7" aria-hidden="true" /></span>
-                <h4 className="mt-4 font-display text-xl font-bold" style={{ color }}>{titulo}</h4>
+                <h4 className="mt-4 font-display text-xl font-bold text-brand-deep">{titulo}</h4>
                 <p className="mt-2 font-semibold leading-snug text-brand-deep">{lema}</p>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{texto}</p>
               </article>

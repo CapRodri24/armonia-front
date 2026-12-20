@@ -57,7 +57,7 @@ export function ProximosTreinta({ es, corta = false }: { es: boolean; corta?: bo
           {lineas.map(({ icon: Icon, color, t, s }) => (
             <div key={t} className="flex items-center gap-3">
               <span className="grid size-12 shrink-0 place-items-center rounded-full text-white" style={{ backgroundColor: color }}><Icon className="size-6" aria-hidden="true" /></span>
-              <span><b className="block uppercase" style={{ color }}>{t}</b><span className="text-sm text-brand-deep">{s}</span></span>
+              <span><b className="block uppercase text-brand-deep">{t}</b><span className="text-sm text-brand-deep">{s}</span></span>
             </div>
           ))}
         </div>

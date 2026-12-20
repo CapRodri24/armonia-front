@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bird, Download, ExternalLink, Eye, EyeOff, FileText, Globe } from "lucide-react";
+import { Bird, Download, ExternalLink, Eye, EyeOff, FileText, Globe, ListVideo } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { detectarEnlace, NOMBRE_CLASE_EBIRD, tamanoLegible, urlLimpia, type EnlaceDetectado } from "@/lib/enlaces";
 
@@ -29,7 +29,7 @@ export function VisorPdf({ vista, descarga, abrir, nombre, tamano }: {
   const peso = tamanoLegible(tamano);
   return <div className="overflow-hidden rounded-xl border border-border bg-background">
     <div className="flex flex-wrap items-center gap-3 px-3 py-2.5 sm:px-4">
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-red-50 text-red-700"><FileText className="size-5" aria-hidden="true" /></span>
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><FileText className="size-5" aria-hidden="true" /></span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-brand-deep" title={nombre}>{nombre}</p>
         <p className="text-xs text-muted-foreground">PDF{peso ? ` · ${peso}` : ""}</p>
@@ -52,7 +52,7 @@ function TarjetaWeb({ url, dominio, etiqueta, ave }: { url: string; dominio: str
   const { lang } = useI18n();
   const Icono = ave ? Bird : Globe;
   return <a href={url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 rounded-2xl border border-border bg-background p-4 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-    <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${ave ? "bg-[#e8f3ec] text-[#2f7d4f]" : "bg-primary/10 text-primary"}`}><Icono className="size-6" aria-hidden="true" /></span>
+    <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${ave ? "bg-primary/10 text-primary" : "bg-primary/10 text-primary"}`}><Icono className="size-6" aria-hidden="true" /></span>
     <span className="min-w-0 flex-1">
       <span className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">{etiqueta ?? (lang === "es" ? "Referencia" : "Reference")}</span>
       <span className="block truncate font-semibold text-brand-deep group-hover:text-primary">{dominio}</span>
@@ -74,6 +74,14 @@ export function ContenidoEnlace({ enlace }: { enlace: EnlaceDetectado }) {
   switch (enlace.tipo) {
     case "youtube":
       return <div className={`aspect-video ${marco}`}><iframe className="size-full border-0" src={`https://www.youtube-nocookie.com/embed/${enlace.id}?rel=0`} title="YouTube" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>;
+    case "lista":
+      // El reproductor lee la lista directamente de YouTube: los videos que se agreguen aparecen sin editar la página.
+      return <div>
+        <div className={`aspect-video ${marco}`}><iframe className="size-full border-0" src={`https://www.youtube-nocookie.com/embed/videoseries?list=${enlace.id}&rel=0`} title={lang === "es" ? "Lista de videos de YouTube" : "YouTube playlist"} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
+        <a href={enlace.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+          <ListVideo className="size-4" aria-hidden="true" />{lang === "es" ? "Ver toda la lista en YouTube" : "See the full playlist on YouTube"}
+        </a>
+      </div>;
     case "soundcloud":
       return <div>
         <iframe className={`block w-full border-0 ${marco}`} style={{ height: enlace.lista ? 450 : 166 }} src={enlace.embed} title="SoundCloud" loading="lazy" allow="autoplay; encrypted-media" />

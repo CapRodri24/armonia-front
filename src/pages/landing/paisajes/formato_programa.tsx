@@ -5,7 +5,7 @@ import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { pdfContenidoUrl, type BloquePublico } from "@/api/paisajesPublicosApi";
 import { EnlaceIncrustado, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
-import { GrupoCifras, LineaTiempo, leerHitos } from "@/components/contenido/BloquesNarrativos";
+import { GrupoCifras, LineaTiempo, Resultados, leerHitos, leerResultados, type Resultado } from "@/components/contenido/BloquesNarrativos";
 import { varsPaisaje } from "@/components/contenido/LineaPaisaje";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import { youtubeId } from "@/lib/enlaces";
@@ -54,6 +54,7 @@ export type EditorialBlock =
   | { type: "logos"; logos: { src: string }[] }
   | { type: "cifras"; items: { valor: string; texto: string }[] }
   | { type: "timeline"; items: { anio: string; texto: string }[] }
+  | { type: "resultados"; titulo: string; items: Resultado[] }
   | { type: "pdf"; id: string; name: string; size: number | null }
   | {
       type: "gallery";
@@ -302,7 +303,7 @@ export function EditorialContent({
             );
 
           case "paragraph":
-            if (block.html) return <div key={i} className={`whitespace-pre-line break-words text-base leading-[1.8] text-black sm:text-lg sm:leading-relaxed ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{__html: sanitize(block.text)}} />;
+            if (block.html) return <div key={i} className={`whitespace-pre-line break-words text-base leading-[1.8] text-tinta sm:text-lg sm:leading-relaxed ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{__html: sanitize(block.text)}} />;
             return (
               <p
                 key={i}
@@ -331,6 +332,9 @@ export function EditorialContent({
 
           case "timeline":
             return <LineaTiempo key={i} hitos={block.items} />;
+
+          case "resultados":
+            return <Resultados key={i} titulo={block.titulo} items={block.items} />;
 
           case "pdf":
             return <VisorPdf key={i} vista={pdfContenidoUrl(block.id) || ""} descarga={pdfContenidoUrl(block.id, true) || ""} nombre={block.name} tamano={block.size} />;
@@ -395,6 +399,7 @@ function bloquesEditoriales(bloques: BloquePublico[], es: boolean): EditorialBlo
       case "logos": out.push({type:"logos",logos:(b.imagenes||[]).map(f=>({src:imagenProgramaUrl(f.id_imagen)||""}))}); break;
       case "cifra": { const c = {valor:textoPlano(text),texto:pie}; const last = out[out.length-1]; if (last?.type === "cifras") last.items.push(c); else out.push({type:"cifras",items:[c]}); break; }
       case "linea_tiempo": out.push({type:"timeline",items:leerHitos(text)}); break;
+      case "resultados": out.push({type:"resultados",titulo:pie||(es?"Resultados":"Results"),items:leerResultados(text)}); break;
       case "enlace": case "video": {
         if (!b.url) break;
         try {

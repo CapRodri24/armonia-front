@@ -5,11 +5,11 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { sanitize } from "@/pages/admin/datos";
 import { estilosTextoEnriquecido } from "@/lib/textoEnriquecido";
 import { EnlaceIncrustado, GrillaVideos, VisorPdf } from "@/components/contenido/EnlaceIncrustado";
-import { GrupoCifras, LineaTiempo, leerHitos, segmentar } from "@/components/contenido/BloquesNarrativos";
+import { GrupoCifras, Resultados, leerResultados, segmentar } from "@/components/contenido/BloquesNarrativos";
 import { CarruselLogos } from "@/components/contenido/CarruselLogos";
 import { SinFoto, proximamente } from "@/components/contenido/SinFoto";
 import { LineaPaisaje, varsPaisaje } from "@/components/contenido/LineaPaisaje";
-import { agruparPorCategoria, esMapaGeneral } from "@/config/categoriasPrograma";
+import { agruparPorCategoria, categoriaDe, CATEGORIAS_PROGRAMA, esMapaGeneral, type CategoriaPrograma } from "@/config/categoriasPrograma";
 import {
   imagenPaisajeUrl, listarPaisajesPublicos, obtenerPaisajePublico, pdfContenidoUrl,
   type FotoPublica, type PaisajePublicoResumen, type PaisajePublicoDetalle,
@@ -59,14 +59,14 @@ function RenderBloque({ bloque }: { bloque: BloquePublico }) {
   const { lang } = useI18n();
   const text = (lang === "es" ? bloque.texto_es : bloque.texto_en) || "";
   const pie = (lang === "es" ? bloque.pie_es : bloque.pie_en) || "";
-  if (bloque.tipo === "parrafo") return <div className={`whitespace-pre-wrap break-words text-base leading-[1.8] text-black sm:text-lg ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(text) }} />;
+  if (bloque.tipo === "parrafo") return <div className={`whitespace-pre-wrap break-words text-base leading-[1.8] text-tinta sm:text-lg ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(text) }} />;
   if (bloque.tipo === "subtitulo") return <h2 className="pt-3 font-display text-2xl font-semibold leading-tight text-brand-deep sm:text-3xl">{text.replace(/<[^>]*>/g, "")}</h2>;
   if (bloque.tipo === "imagen") {
     const credito = bloque.imagen?.credito || "";
     return <figure><Imagen id={bloque.id_imagen} alt={pie} className="max-h-[650px] w-full rounded-2xl bg-muted object-contain" />{(pie || credito) && <figcaption className="mt-3 text-center text-sm text-muted-foreground">{pie}{pie && credito ? " · " : ""}{credito}</figcaption>}</figure>;
   }
   if (bloque.tipo === "carrusel") return <Galeria fotos={bloque.imagenes || []} pie={pie} />;
-  if (bloque.tipo === "linea_tiempo") return <LineaTiempo hitos={leerHitos(text)} />;
+  if (bloque.tipo === "resultados") return <Resultados titulo={pie || (lang === "es" ? "Resultados" : "Results")} items={leerResultados(text)} />;
   if (bloque.tipo === "cifra") return <GrupoCifras cifras={[{ valor: text.replace(/<[^>]*>/g, ""), texto: pie }]} />;
   if (bloque.tipo === "logos") return <CarruselLogos logos={(bloque.imagenes || []).map((f) => ({ src: imagenPaisajeUrl(f.id_imagen) || "" }))} />;
   // YouTube, SoundCloud, Genially, PDF o página web: se reconoce por el enlace.
@@ -128,53 +128,63 @@ export function ListadoPaisajesPublicos() {
         <Link key={p.id_paisaje} to={enlace(p)} style={varsPaisaje(p.color)}
           className="group flex min-h-16 items-center gap-3 rounded-2xl border border-border border-l-4 border-l-[var(--paisaje)] bg-background px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <LineaPaisaje nombre={p.titulo_es} color={p.color} className="h-5 w-10 shrink-0" />
-          <span className="min-w-0 flex-1 font-display text-base font-bold leading-tight text-[var(--paisaje-texto)]">{nombre(p)}</span>
-          <ArrowRight className="size-4 shrink-0 text-[var(--paisaje-texto)] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          <span className="min-w-0 flex-1 font-display text-base font-bold leading-tight text-brand-deep">{nombre(p)}</span>
+          <ArrowRight className="size-4 shrink-0 text-brand-deep transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </Link>
       ))}
     </nav>}
   </div></section>;
 }
 
-/** Programas, Proyectos e Iniciativas anteriores del paisaje, cada grupo con su propio bloque. */
+/** Programas, proyectos e iniciativas anteriores del paisaje en una sola lista, con filtro. */
 function ProgramasAsociados({ programas }: { programas: ProgramaAsociado[] }) {
   const { lang } = useI18n();
   const es = lang === "es";
+  const [filtro, setFiltro] = useState<CategoriaPrograma | "todos">("todos");
   const grupos = agruparPorCategoria(programas);
   if (!grupos.length) return null;
-  return <div id="programas" className="mt-12 scroll-mt-24 space-y-8 sm:mt-16">
-    {grupos.length > 1 && <nav aria-label={es ? "Contenido del paisaje" : "Landscape content"} className="flex flex-wrap gap-2">
-      {grupos.map(g => <a key={g.id} href={`#grupo-${g.id}`} className="rounded-full border border-[var(--paisaje)] px-4 py-1.5 text-sm font-semibold text-[var(--paisaje-texto)] hover:bg-[var(--paisaje-suave)]">{es ? g.es : g.en} <span className="opacity-70">({g.items.length})</span></a>)}
-    </nav>}
-    {grupos.map(g => <GrupoProgramas key={g.id} id={g.id} titulo={es ? g.es : g.en} programas={g.items} />)}
-  </div>;
-}
-
-function GrupoProgramas({ id, titulo, programas }: { id: string; titulo: string; programas: ProgramaAsociado[] }) {
-  const { lang } = useI18n();
-  const es = lang === "es";
-  return <section id={`grupo-${id}`} className="scroll-mt-24 rounded-3xl bg-[var(--paisaje-suave)] p-5 sm:p-8">
-    <h2 className="border-l-4 border-[var(--paisaje)] pl-3 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">{titulo}</h2>
-    <div aria-label={es ? "Programas relacionados" : "Related programs"} className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] sm:grid sm:grid-cols-2 sm:overflow-visible">
-      {programas.map(programa => {
+  const todos = grupos.flatMap(g => g.items);
+  const visibles = filtro === "todos" ? todos : grupos.find(g => g.id === filtro)?.items ?? [];
+  const opciones = [{ id: "todos" as const, nombre: es ? "Todos" : "All", total: todos.length }, ...grupos.map(g => ({ id: g.id, nombre: es ? g.es : g.en, total: g.items.length }))];
+  return <section id="programas" aria-labelledby="titulo-programas" className="mt-12 scroll-mt-24 rounded-3xl bg-[var(--paisaje-suave)] p-5 sm:mt-16 sm:p-8">
+    <h2 id="titulo-programas" className="border-l-4 border-[var(--paisaje)] pl-3 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">{es ? "Programas y proyectos" : "Programs and projects"}</h2>
+    {grupos.length > 1 && <div role="group" aria-label={es ? "Filtrar por tipo" : "Filter by type"} className="mt-5 flex flex-wrap gap-2">
+      {opciones.map(o => <button key={o.id} type="button" aria-pressed={filtro === o.id} onClick={() => setFiltro(o.id)}
+        className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${filtro === o.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-brand-deep hover:border-primary"}`}>{o.nombre} <span className="opacity-75">({o.total})</span></button>)}
+    </div>}
+    <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      {visibles.map(programa => {
         const nombre = es ? programa.titulo_es : programa.titulo_en;
         const descripcion = textoPlano(es ? programa.descripcion_es : programa.descripcion_en);
-        return <article key={programa.id_programa} className="group relative w-[86%] cursor-pointer max-w-[360px] shrink-0 snap-center overflow-hidden rounded-2xl border border-t-4 border-border border-t-[var(--paisaje)] bg-background transition-all duration-300 hover:border-primary/50 hover:shadow-card sm:w-auto sm:max-w-none">
+        const categoria = CATEGORIAS_PROGRAMA.find(c => c.id === categoriaDe(programa.categoria));
+        return <article key={programa.id_programa} className="group relative overflow-hidden rounded-2xl border border-border bg-background transition-all duration-300 hover:border-primary/50 hover:shadow-card">
           <div className="relative aspect-video overflow-hidden">
             <Imagen id={programa.id_imagen_portada} alt={nombre} className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105" />
-            {descripcion && <div className="absolute inset-0 hidden bg-black/65 opacity-0 transition-opacity group-hover:opacity-100 lg:flex lg:items-end"><p className="line-clamp-4 p-4 text-sm leading-relaxed text-white">{descripcion}</p></div>}
+            <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-brand-deep shadow-sm">{es ? categoria?.singularEs : categoria?.singularEn}</span>
           </div>
           <div className="p-5">
             <h3 className="font-display text-xl font-semibold leading-snug text-brand-deep">{nombre}</h3>
-            {descripcion ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground lg:sr-only">{descripcion}</p> : <p className="mt-2 text-sm italic text-muted-foreground">{proximamente(es)}</p>}
+            <p className={`mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground ${descripcion ? "" : "italic"}`}>{descripcion || proximamente(es)}</p>
             {/* El enlace cubre toda la tarjeta (::after), así un clic en cualquier parte abre el programa. */}
-            <Link to={`/programas?programa=${encodeURIComponent(programa.id_programa)}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-[var(--paisaje-texto)] after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary group-hover:underline">{es ? "Conocer más" : "Learn more"}<ArrowRight className="size-4" /></Link>
+            <Link to={`/programas?programa=${encodeURIComponent(programa.id_programa)}`} className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary group-hover:underline">{es ? "Conocer más" : "Learn more"}<ArrowRight className="size-4" /></Link>
           </div>
         </article>;
       })}
     </div>
-    {programas.length > 1 && <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground sm:hidden">{es ? "Desliza para ver más" : "Swipe to see more"}<ArrowRight className="size-4" /></p>}
   </section>;
+}
+
+// Portadas de los paisajes: las mismas fotografías del carrusel de inicio.
+const PORTADAS: [RegExp, string][] = [
+  [/seco|interandino|valles/i, "/images/home/4.webp"], [/beni|pastizal/i, "/images/home/1.webp"], [/yunga/i, "/images/home/2.webp"],
+  [/andes altos/i, "/images/home/3.webp"], [/amazon/i, "/images/home/5.webp"], [/nacional/i, "/images/home/6.webp"],
+];
+
+/** Fotografía de portada; un paisaje nuevo usa la primera imagen de su contenido. */
+function portadaDe(p: PaisajePublicoDetalle): string {
+  const fija = PORTADAS.find(([clave]) => clave.test(p.titulo_es))?.[1];
+  const primera = p.bloques.map(b => b.tipo === "imagen" ? b.id_imagen : b.tipo === "carrusel" ? b.imagenes?.[0]?.id_imagen : null).find(Boolean);
+  return fija || imagenPaisajeUrl(primera) || "/images/home/1.webp";
 }
 
 export function DetallePaisajePublico({ id }: { id: string }) {
@@ -195,18 +205,27 @@ export function DetallePaisajePublico({ id }: { id: string }) {
     const frame = window.requestAnimationFrame(() => document.getElementById("programas")?.scrollIntoView({ block: "start" }));
     return () => window.cancelAnimationFrame(frame);
   }, [estado, id]);
-  return <article className="min-h-[65vh] bg-background" style={varsPaisaje(data?.color)}><div className="container-site py-8 sm:py-16"><div className="mx-auto max-w-4xl">
-    <Link to="/paisajes" className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--paisaje-texto)] hover:underline"><ArrowLeft className="size-4" />{es ? "Volver a paisajes" : "Back to landscapes"}</Link>
+  // Los paisajes no muestran línea de tiempo, aunque la tengan guardada.
+  const bloques = data?.bloques.filter(b => b.tipo !== "linea_tiempo") ?? [];
+  return <article className="min-h-[65vh] bg-background" style={varsPaisaje(data?.color)}>
+    <header className="relative isolate overflow-hidden bg-brand-deep text-white">
+      {data && <img src={portadaDe(data)} alt="" className="absolute inset-0 -z-20 size-full object-cover" onError={e => { e.currentTarget.style.display = "none"; }} />}
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/85 via-black/55 to-black/20" />
+      <div className="container-site flex min-h-[340px] flex-col justify-center py-12 sm:min-h-[440px] sm:py-20">
+        <Link to="/paisajes" className="mb-7 inline-flex w-fit items-center gap-2 text-sm text-white/80 hover:text-white"><ArrowLeft className="size-4" />{es ? "Volver a paisajes" : "Back to landscapes"}</Link>
+        {data && <>
+          <span className="text-xs font-bold uppercase tracking-[.2em] text-brand-light">{es ? "Paisaje" : "Landscape"}</span>
+          <h1 className="mt-4 max-w-4xl font-display text-4xl leading-tight text-white sm:text-6xl lg:text-7xl">{es ? data.titulo_es : data.titulo_en}</h1>
+          <LineaPaisaje nombre={data.titulo_es} color={data.color} className="mt-5 h-8 w-36 sm:h-10 sm:w-44" />
+        </>}
+      </div>
+    </header>
+    <div className="container-site py-10 sm:py-16"><div className="mx-auto max-w-4xl">
     {estado === "cargando" && <p role="status" className="text-muted-foreground">{es ? "Cargando paisaje…" : "Loading landscape…"}</p>}
     {estado === "error" && <Mensaje mensaje={es ? "No fue posible mostrar este paisaje. Comprueba tu conexión." : "We couldn't load this landscape. Check your connection."} onRetry={() => setIntento(x => x + 1)} />}
     {estado === "no-encontrado" && <Mensaje mensaje={es ? "Este paisaje no está disponible." : "This landscape is unavailable."} />}
     {estado === "listo" && data && <>
-      <header className="mb-8 rounded-3xl border-l-[6px] border-[var(--paisaje)] bg-[var(--paisaje-suave)] px-5 py-6 sm:px-8 sm:py-8">
-        <span className="text-xs font-bold uppercase tracking-[.18em] text-[var(--paisaje-texto)]">{es ? "Paisaje" : "Landscape"}</span>
-        <h1 className="mt-2 font-display text-3xl font-semibold leading-tight text-brand-deep sm:text-5xl">{es ? data.titulo_es : data.titulo_en}</h1>
-        <LineaPaisaje nombre={data.titulo_es} color={data.color} className="mt-4 h-8 w-36 sm:h-10 sm:w-44" />
-      </header>
-      {data.bloques.length ? <div className="space-y-7 sm:space-y-9 [&>h2]:border-l-4 [&>h2]:border-[var(--paisaje)] [&>h2]:pl-3">{segmentar(data.bloques, (b) => b.tipo === "cifra", (b) => (b.tipo === "enlace" || b.tipo === "video") ? b.url : null).map((seg) => seg.tipo === "cifras" ? <GrupoCifras key={seg.items[0]?.id_bloque} cifras={seg.items.map((c) => ({ valor: ((es ? c.texto_es : c.texto_en) || "").replace(/<[^>]*>/g, ""), texto: (es ? c.pie_es : c.pie_en) || "" }))} /> : seg.tipo === "videos" ? <GrillaVideos key={seg.items[0]?.id_bloque} ids={seg.ids} /> : <RenderBloque key={seg.item.id_bloque} bloque={seg.item} />)}</div> : <Mensaje mensaje={es ? "Próximamente compartiremos más información sobre este paisaje." : "More information about this landscape will be available soon."} />}
+      {bloques.length ? <div className="space-y-7 sm:space-y-9 [&>h2]:border-l-4 [&>h2]:border-[var(--paisaje)] [&>h2]:pl-3">{segmentar(bloques, (b) => b.tipo === "cifra", (b) => (b.tipo === "enlace" || b.tipo === "video") ? b.url : null).map((seg) => seg.tipo === "cifras" ? <GrupoCifras key={seg.items[0]?.id_bloque} cifras={seg.items.map((c) => ({ valor: ((es ? c.texto_es : c.texto_en) || "").replace(/<[^>]*>/g, ""), texto: (es ? c.pie_es : c.pie_en) || "" }))} /> : seg.tipo === "videos" ? <GrillaVideos key={seg.items[0]?.id_bloque} ids={seg.ids} /> : <RenderBloque key={seg.item.id_bloque} bloque={seg.item} />)}</div> : <Mensaje mensaje={es ? "Próximamente compartiremos más información sobre este paisaje." : "More information about this landscape will be available soon."} />}
       <ProgramasAsociados programas={Array.isArray(data.programas) ? data.programas : []} />
     </>}
   </div></div></article>;

@@ -15,7 +15,7 @@ export type PdfBloque = {
   tamano_bytes?: number;
 };
 
-export type TipoBloquePaisaje = "parrafo" | "subtitulo" | "imagen" | "carrusel" | "logos" | "enlace" | "video" | "pdf" | "cifra" | "linea_tiempo";
+export type TipoBloquePaisaje = "parrafo" | "subtitulo" | "imagen" | "carrusel" | "logos" | "enlace" | "video" | "pdf" | "cifra" | "linea_tiempo" | "resultados";
 
 export type BloquePaisaje = {
   id_bloque?: string;

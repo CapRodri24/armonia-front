@@ -1,15 +1,34 @@
-import { Bird, ChevronDown, Download, FileText, Mail, MapPin, MessageCircle } from "lucide-react";
+import { useState } from "react";
+import { Bird, Check, ChevronDown, Copy, Download, FileText, Mail, MapPin, MessageCircle } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { CONTACTO_TURISMO, DOCUMENTOS, INTRO_RESERVAS, PREGUNTAS, RESERVAS, type Bi } from "@/content/reservasVisita";
 import { ContactPage } from "./comun";
+
+/** El correo es el canal principal para reservar; WhatsApp queda como alternativa. */
+function ContactoReserva({ es, reserva }: { es: boolean; reserva?: string }) {
+  const [copiado, setCopiado] = useState(false);
+  const correo = CONTACTO_TURISMO.correos[es ? 0 : 1]!;
+  const asunto = es ? `Consulta de reserva${reserva ? `: ${reserva}` : ""}` : `Booking enquiry${reserva ? `: ${reserva}` : ""}`;
+  const cuerpo = es
+    ? `Hola, quisiera visitar ${reserva ? `la ${reserva}` : "sus reservas naturales"}.\n\nNombre:\nPaís:\nFechas previstas:\nNúmero de personas:\nNúmero de noches:\nConsultas:\n`
+    : `Hello, I would like to visit ${reserva ? `the ${reserva}` : "your nature reserves"}.\n\nName:\nCountry:\nPlanned dates:\nNumber of people:\nNumber of nights:\nQuestions:\n`;
+  const saludo = es ? `Hola, quisiera información para visitar ${reserva ? `la ${reserva}` : "sus reservas naturales"}.` : `Hello, I would like information about visiting ${reserva ? `the ${reserva}` : "your nature reserves"}.`;
+  async function copiar() {
+    try { await navigator.clipboard.writeText(correo); setCopiado(true); window.setTimeout(() => setCopiado(false), 2500); } catch { /* sin permiso: la dirección queda a la vista */ }
+  }
+  return <div className="space-y-2">
+    <a href={`mailto:${correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><Mail className="size-5" aria-hidden="true" />{es ? "Reservar por correo" : "Book by email"}</a>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm">
+      <button type="button" onClick={() => void copiar()} className="inline-flex min-h-11 items-center gap-2 font-semibold text-brand-deep hover:underline" aria-label={es ? `Copiar el correo ${correo}` : `Copy the email ${correo}`}>{correo}{copiado ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}<span role="status" className="text-xs font-normal text-muted-foreground">{copiado ? (es ? "Copiado" : "Copied") : ""}</span></button>
+      <a href={`https://wa.me/${CONTACTO_TURISMO.whatsapp}?text=${encodeURIComponent(saludo)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-muted-foreground hover:text-brand-deep hover:underline"><MessageCircle className="size-4" aria-hidden="true" />{es ? "o escribe por WhatsApp" : "or message us on WhatsApp"}</a>
+    </div>
+  </div>;
+}
 
 export default function VisitaNuestrasReservas() {
   const { lang } = useI18n();
   const es = lang === "es";
   const t = (x: Bi) => (es ? x.es : x.en);
-  const whatsapp = (reserva?: string) => `https://wa.me/${CONTACTO_TURISMO.whatsapp}?text=${encodeURIComponent(
-    reserva ? (es ? `Hola, quisiera información para visitar la ${reserva}.` : `Hello, I would like information about visiting the ${reserva}.`)
-      : (es ? "Hola, quisiera información para visitar sus reservas naturales." : "Hello, I would like information about visiting your nature reserves."))}`;
 
   return <ContactPage
     title={es ? "Visita nuestras reservas" : "Visit our reserves"}
@@ -47,7 +66,7 @@ export default function VisitaNuestrasReservas() {
               <a href={r.ficha} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"><FileText className="size-4 shrink-0" aria-hidden="true" />{es ? "Hoja informativa para ecoturistas (PDF)" : "Ecotourist information sheet (PDF, in Spanish)"}</a>
             </div>
           </details>
-          <a href={whatsapp(t(r.nombre))} target="_blank" rel="noopener noreferrer" className="mt-5 flex min-h-12 items-center justify-center gap-2 rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800"><MessageCircle className="size-5" aria-hidden="true" />{es ? "Reservar por WhatsApp" : "Book via WhatsApp"}</a>
+          <div className="mt-5"><ContactoReserva es={es} reserva={t(r.nombre)} /></div>
         </div>
       </article>)}
     </div>
@@ -83,10 +102,7 @@ export default function VisitaNuestrasReservas() {
       <div className="p-6 sm:p-9">
       <h2 className="font-display text-2xl text-brand-deep sm:text-3xl">{es ? "Reserva tus vacaciones" : "Book your holiday"}</h2>
       <p className="mt-3 max-w-4xl leading-relaxed text-muted-foreground">{es ? "Es posible viajar independientemente a las reservas o participar en una gira con una agencia que se especializa en observación de aves, vida silvestre y fotografía. Escríbenos y nuestro equipo te ayudará a planear unas vacaciones de observación de fauna únicas en Bolivia." : "It is possible to travel independently to the reserves or join a tour with an agency that specializes in bird watching, wildlife and photography packages. Contact us so our team can help you plan a unique wildlife watching holiday in Bolivia."}</p>
-      <div className="mt-5 flex flex-wrap gap-3">
-        <a href={whatsapp()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800"><MessageCircle className="size-5" aria-hidden="true" />{CONTACTO_TURISMO.whatsappTexto}</a>
-        {CONTACTO_TURISMO.correos.map((c) => <a key={c} href={`mailto:${c}`} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-background px-5 py-3 text-sm font-semibold text-primary hover:border-primary"><Mail className="size-4" aria-hidden="true" />{c}</a>)}
-      </div>
+      <div className="mt-5 max-w-md"><ContactoReserva es={es} /></div>
       </div>
       <img src="/images/reservas/visitantes-en-el-corredor.jpg" alt={es ? "Visitantes descansando en el corredor, con hamacas y vista a la sabana (foto: Márton Hardy, Asociación Armonía)" : "Visitors resting on the porch, with hammocks and a view of the savanna (photo: Márton Hardy, Asociación Armonía)"} loading="lazy" className="size-full max-h-80 object-cover object-left lg:max-h-none lg:min-h-full" />
     </section>

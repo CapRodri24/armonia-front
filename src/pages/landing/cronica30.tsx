@@ -18,7 +18,7 @@ function Foto({ src, pie, className = "" }: { src: string; pie: string; classNam
 function Bloque({ b }: { b: BloqueCronica }) {
   switch (b.t) {
     case "parrafo":
-      return <p className={`break-words text-base leading-[1.85] text-black sm:text-lg ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(b.html) }} />;
+      return <p className={`break-words text-base leading-[1.85] text-tinta sm:text-lg ${estilosTextoEnriquecido}`} dangerouslySetInnerHTML={{ __html: sanitize(b.html) }} />;
     case "subtitulo":
       return <h2 className="pt-6 font-display text-2xl leading-tight text-brand-deep sm:text-3xl">{b.texto}</h2>;
     case "cita":

@@ -38,6 +38,7 @@ export function RecursoCard({ item }: { item: Recurso }) {
   const texto = useRef<HTMLParagraphElement>(null);
   useEffect(() => setFailed(false), [item.imageId]);
   const title = es ? item.title : item.titleEn || item.title;
+  const programa = es ? item.programName : item.programNameEn || item.programName;
   const description = (es ? item.description : item.descriptionEn || item.description).trim();
 
   // «Ver más» solo aparece si la descripción no cabe en las líneas de la tarjeta.
@@ -73,20 +74,22 @@ export function RecursoCard({ item }: { item: Recurso }) {
   }
 
   const boton = "inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[999px] px-2.5 text-[13px] sm:px-3 sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
-  return <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-sm transition-shadow hover:shadow-md">
-    <div className="aspect-[16/10] shrink-0 overflow-hidden bg-[#dcebf7]">
+  return <article className="grid h-full grid-cols-[116px_minmax(0,1fr)] overflow-hidden sm:grid-cols-[230px_minmax(0,1fr)] rounded-2xl border border-border bg-background shadow-sm transition-shadow hover:shadow-md">
+    <div className="bg-secondary p-2 sm:p-4">
       {!failed && item.imageId
-        ? <img className="size-full object-contain" src={imagenRecursoUrl(item.imageId)} alt={title} loading="lazy" onError={() => setFailed(true)} />
-        : <SinFoto alt={title} className="size-full" />}
+        ? <img className="aspect-[3/4] w-full rounded-lg object-cover" src={imagenRecursoUrl(item.imageId)} alt={title} loading="lazy" onError={() => setFailed(true)} />
+        : <SinFoto alt={title} className="aspect-[3/4] w-full" />}
     </div>
-    <div className="flex flex-1 flex-col p-4 sm:p-5">
-      <h3 className="line-clamp-2 font-display text-lg leading-snug text-brand-deep sm:text-xl" title={title}>{title}</h3>
-      <p ref={texto} className={`mt-2 whitespace-pre-line break-words text-sm leading-relaxed ${description ? "text-foreground" : "italic text-muted-foreground"} ${abierto ? "" : "line-clamp-3"}`}>{description || proximamente(es)}</p>
+    <div className="flex min-w-0 flex-col p-4 sm:p-5">
+      <h3 className="line-clamp-3 font-display text-lg leading-snug text-brand-deep sm:text-xl" title={title}>{title}</h3>
+      {item.author && <p className="mt-1.5 text-sm text-muted-foreground"><span className="font-semibold">{es ? "Autor:" : "Author:"}</span> {item.author}</p>}
+      {programa && <p className="mt-2 w-fit rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-brand-deep">{programa}</p>}
+      <p ref={texto} className={`mt-2 whitespace-pre-line break-words text-sm leading-relaxed ${description ? "text-tinta" : "italic text-muted-foreground"} ${abierto ? "" : "line-clamp-3"}`}>{description || proximamente(es)}</p>
       {(desborda || abierto) && <button type="button" aria-expanded={abierto} onClick={() => setAbierto((v) => !v)} className="mt-1 w-fit text-sm font-semibold text-primary hover:underline">{abierto ? (es ? "Ver menos" : "Show less") : (es ? "Ver más" : "Show more")}</button>}
       <div className="mt-auto space-y-2 pt-4">
         {item.files.map((f) => <div key={f.id} className="rounded-xl border border-border p-2.5">
           {item.files.length > 1 && <p className="mb-2 truncate px-1 text-xs text-muted-foreground" title={f.name}>{f.name}</p>}
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <button type="button" disabled={!!ocupado} onClick={() => void ver(f)} className={`${boton} border border-primary/30 text-primary hover:bg-primary/5`}>
               {ocupado === `v${f.id}` ? <Loader2 className="size-4 animate-spin" /> : pantallaAmplia() ? <Eye className="size-4" /> : <ExternalLink className="size-4" />}{es ? "Vista previa" : "Preview"}
             </button>

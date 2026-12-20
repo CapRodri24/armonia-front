@@ -9,9 +9,9 @@ import {
 } from "@/api/programasApi";
 import { listarPaisajes, type PaisajeResumen, type ImagenPaisaje, type TipoBloquePaisaje } from "@/api/paisajesApi";
 import { AdminHeading, Notice, Empty, Gallery, field, primary, secondary, panel } from "./ui";
-import { AyudaEnlace, LogosEditor, PdfEditor, VistaPreviaLogos, VistaPreviaPdf } from "./BloquesContenido";
+import { AyudaEnlace, LogosEditor, PdfEditor, ResultadosEditor, VistaPreviaLogos, VistaPreviaPdf } from "./BloquesContenido";
 import { EditorTexto, estilosTextoEnriquecido } from "./EditorTexto";
-import { GrupoCifras, LineaTiempo, leerHitos, segmentar } from "@/components/contenido/BloquesNarrativos";
+import { GrupoCifras, LineaTiempo, Resultados, leerHitos, leerResultados, segmentar } from "@/components/contenido/BloquesNarrativos";
 import { EnlaceIncrustado, GrillaVideos } from "@/components/contenido/EnlaceIncrustado";
 import { sanitize, plain } from "./datos";
 import { ErrorBloque, esErrorRed, guardarPrograma, traducirCamposPendientes, type BloqueLocal, type BorradorPrograma } from "./guardado";
@@ -30,6 +30,7 @@ const tipos: { tipo: TipoBloquePaisaje; nombre: string }[] = [
   { tipo: "carrusel", nombre: "Carrusel" },
   { tipo: "logos", nombre: "Logos" },
   { tipo: "cifra", nombre: "Cifra destacada" },
+  { tipo: "resultados", nombre: "Resultados" },
   { tipo: "linea_tiempo", nombre: "Línea de tiempo" },
   { tipo: "enlace", nombre: "Enlace" },
   { tipo: "pdf", nombre: "PDF" },
@@ -122,6 +123,7 @@ function VistaPrevia({ borrador, idioma }: { borrador: BorradorLocal; idioma: "e
         if (b.tipo === "imagen") return <figure key={b.localId}>{textoImagen(b.imagen) && <img src={textoImagen(b.imagen)} alt="" className="w-full rounded-xl" />}{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
         if (b.tipo === "carrusel") return <figure key={b.localId}><Gallery images={(b.imagenes || []).map((foto) => textoImagen(foto)).filter(Boolean)} />{pie && <figcaption className="mt-2 text-xs text-muted-foreground">{pie}</figcaption>}</figure>;
         if (b.tipo === "linea_tiempo") return <LineaTiempo key={b.localId} hitos={leerHitos(texto || b.texto_es)} />;
+        if (b.tipo === "resultados") return <Resultados key={b.localId} titulo={pie || b.pie_es || "Resultados"} items={leerResultados(texto || b.texto_es)} />;
         if (b.tipo === "logos") return <VistaPreviaLogos key={b.localId} imagenes={b.imagenes} />;
         if (b.tipo === "pdf") return <VistaPreviaPdf key={b.localId} pdf={b.pdf} />;
         return <EnlaceIncrustado key={b.localId} url={b.url} />;
@@ -225,6 +227,8 @@ export default function ProgramasAdmin() {
     if (!paisajes.some((p) => p.id_paisaje === b.id_paisaje)) return { mensaje: "Selecciona el paisaje al que pertenece el programa.", destino: "paisaje-asociado" };
     if (!b.titulo_es.trim()) return { mensaje: "Debes completar el título en español.", destino: "titulo-es" };
     for (const bloque of b.bloques) {
+      if (bloque.tipo === "resultados" && !leerResultados(bloque.texto_es).length)
+        return { mensaje: "Escribe al menos un resultado.", destino: `bloque-${bloque.localId}` };
       if (["parrafo", "subtitulo", "cifra", "linea_tiempo"].includes(bloque.tipo) && !plain(bloque.texto_es || ""))
         return { mensaje: "Completa el contenido en español.", destino: `bloque-${bloque.localId}` };
       if (bloque.tipo === "imagen" && !bloque.imagen?.archivo && !bloque.imagen?.id_imagen)
@@ -403,6 +407,8 @@ export default function ProgramasAdmin() {
                     <textarea rows={6} className={field} value={b.texto_es || ""} onChange={(e) => patchBloque(b.localId, { texto_es: e.target.value, texto_en: "" })} placeholder={"2005 | Comienza el programa de cajas nido\n2008 | Se crea la Reserva Natural Barba Azul"} />
                     <span className="mt-1 block text-xs font-normal text-muted-foreground">Escribe el año, una barra vertical y el texto: <strong>2005 | Comienza el programa</strong>. Cada línea es un hito.</span>
                   </label>}
+                  {b.tipo === "resultados" && <ResultadosEditor titulo={b.pie_es || ""} valor={b.texto_es || ""}
+                    onTitulo={(pie_es) => patchBloque(b.localId, { pie_es, pie_en: "" })} onValor={(texto_es) => patchBloque(b.localId, { texto_es, texto_en: "" })} />}
                   {/* El editor de párrafo NO puede ir dentro de un <label>: el navegador reenvía cada clic al primer botón (Negrita). */}
                   {b.tipo === "parrafo" && (
                     <div className="block text-sm font-medium">Contenido

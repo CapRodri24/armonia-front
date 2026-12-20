@@ -10,19 +10,10 @@ function luminancia(hex: string) {
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
 }
 
-/** Versión del color que se lee bien como texto sobre fondo blanco (contraste ≥ 4.5:1). */
-export function colorTexto(color: string) {
-  let [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
-  for (let n = 0; n < 40 && 1.05 / (luminancia(`#${[r, g, b].map((v) => v!.toString(16).padStart(2, "0")).join("")}`) + 0.05) < 4.5; n++) {
-    [r, g, b] = [r, g, b].map((v) => Math.round(v! * 0.92));
-  }
-  return `#${[r, g, b].map((v) => v!.toString(16).padStart(2, "0")).join("")}`;
-}
-
 /** Variables CSS para usar el color del paisaje en una sección. */
 export const varsPaisaje = (color: string | null | undefined) => {
   const c = colorPaisaje(color);
-  return { "--paisaje": c, "--paisaje-texto": colorTexto(c), "--paisaje-suave": `${c}12` } as React.CSSProperties;
+  return { "--paisaje": c, "--paisaje-suave": `${c}12` } as React.CSSProperties;
 };
 
 const normalizar = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

@@ -4,6 +4,7 @@ import { actualizarNoticia, crearNoticia, listarNoticias, type NoticiaEntrada } 
 import { actualizarPrograma, crearPrograma, listarProgramas, type ProgramaEntrada } from "@/api/programasApi";
 import { actualizarPaisaje, crearPaisaje, listarPaisajes, type BloquePaisaje, type PaisajeEntrada } from "@/api/paisajesApi";
 import { CATEGORIA_REDES, esRedNoticia, REDES_NOTICIAS } from "@/config/redesNoticias";
+import { filasResultados, unirResultados } from "@/components/contenido/BloquesNarrativos";
 import { plain, sanitize } from "./datos";
 import { withTranslator } from "./traduccion";
 
@@ -16,7 +17,7 @@ export type BorradorPrograma = Omit<ProgramaEntrada, "bloques"> & { id_programa?
 export type BorradorPaisaje = Omit<PaisajeEntrada, "bloques"> & { id_paisaje?: string; bloques: BloqueLocal[] };
 
 /** Bloques con texto que se traduce al inglés al guardar. */
-export const TEXTOS: string[] = ["parrafo", "subtitulo", "cifra", "linea_tiempo"];
+export const TEXTOS: string[] = ["parrafo", "subtitulo", "cifra", "linea_tiempo", "resultados"];
 
 export class ErrorBloque extends Error {
   constructor(message: string, public destino: string) { super(message); }
@@ -49,7 +50,12 @@ export async function traducirCamposPendientes<T extends BorradorBase>(origen: T
     for (const bloque of traducido.bloques) {
       if (TEXTOS.includes(bloque.tipo) &&
           plain(bloque.texto_es || "") && !plain(bloque.texto_en || "")) {
-        bloque.texto_en = await traducir(bloque.texto_es || "", bloque.tipo === "parrafo");
+        if (bloque.tipo === "resultados") {
+          // Cada parte se traduce por separado para no perder la separación «dato | texto».
+          const filas = [];
+          for (const f of filasResultados(bloque.texto_es)) filas.push({ dato: /[a-záéíóúñ]/i.test(f.dato) ? await traducir(f.dato) : f.dato, texto: await traducir(f.texto) });
+          bloque.texto_en = unirResultados(filas);
+        } else bloque.texto_en = await traducir(bloque.texto_es || "", bloque.tipo === "parrafo");
       }
       if (bloque.pie_es?.trim() && !bloque.pie_en?.trim()) {
         bloque.pie_en = await traducir(bloque.pie_es);
